@@ -45,8 +45,8 @@ public sealed class ColegaRole(IntPtr cppPtr)
     [HideFromIl2Cpp] public List<CustomButtonWikiDescription> Abilities { get; } =
     [
         new("Acompañar",
-            "Marca a un jugador vivo cercano (1.5). La marca es única y permanente: " +
-            "siempre verás una flecha hacia él y su nombre teñido solo para ti.",
+            "Marca a un jugador vivo cercano. La marca es única y permanente: " +
+            "siempre verás una flecha hacia él.",
             TownofplusAssets.ColegaAcompanarButton),
         new("Esperanza",
             "En reunión: intercambia todos los votos que van a ti con los que van a tu " +

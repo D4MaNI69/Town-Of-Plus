@@ -27,7 +27,7 @@ public static class ModsLinePatch
                 return;
             }
 
-            text.text += $"\n<color=#FF5E00>Town Of Plus v{TownOfPlusPlugin.Version}</color>";
+            text.text += $"\n<color=#00C896>Town Of Plus v{TownOfPlusPlugin.Version}</color>";
         }
         catch
         {

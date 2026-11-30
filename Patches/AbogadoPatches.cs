@@ -24,6 +24,10 @@ public static class AbogadoCicloVidaEvents
             if (!@event.TriggeredByIntro)
             {
                 AbogadoManager.QuitarSoloMarca();
+
+                // La animación de Terminar nunca debe quedar pegada encima del
+                // juego al volver a la ronda.
+                AbogadoManager.LimpiarAnimacionTerminar();
             }
         }
         catch { }

@@ -75,7 +75,7 @@ public static class ErmitanoManager
     public const float RetardoTeletransporte = 0.1f;
 
     /// <summary>Aviso EXACTO que se muestra cuando el cursor estï¿½ en un sitio invï¿½lido.</summary>
-    public const string MensajeInvalido = "No puedes moverte aquï¿½";
+    public const string MensajeInvalido = "No puedes moverte aqui";
 
     /// <summary>Plano Z del PNG del cursor (por encima del mapa).</summary>
     private const float ZCursor = -5f;

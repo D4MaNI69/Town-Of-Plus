@@ -67,6 +67,12 @@ public static class BannersTop
     public static LoadableAsset<Sprite> Colega { get; } =
         new BannerAsset("colega", new Color32(0x3F, 0x51, 0xB5, 255));
 
+    public static LoadableAsset<Sprite> Monokuma { get; } =
+        new BannerAsset("monokuma", new Color32(0xD9, 0x38, 0x82, 255));
+
+    public static LoadableAsset<Sprite> Residuo { get; } =
+        new BannerAsset("residuo", Palette.ImpostorRed);
+
     /// <summary>
     ///     Activo de banner 100% a prueba de fallos: nunca lanza excepciones y
     ///     NUNCA usa RenderTexture/ReadPixels (eso corria al cargar los roles y

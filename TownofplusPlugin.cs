@@ -23,7 +23,7 @@ namespace TownOfPlus;
 public class TownOfPlusPlugin : BasePlugin, IMiraPlugin
 {
     public const string Id = "com.d4mani.townofplus";
-    public const string Version = "1.0.8";
+    public const string Version = "2.0.0";
     public const string PerfectCommsGuid = "com.edgetel.perfectcomms";
 
     public static TownOfPlusPlugin Instance { get; private set; } = null!;

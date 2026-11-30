@@ -51,7 +51,8 @@ public static class MenuLogoPatch
             tmp.fontSize = 34f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Left;
-            tmp.color = new Color32(255, 94, 0, 255);
+            // Turquesa de la marca TOP (#00C896).
+            tmp.color = new Color32(0, 200, 150, 255);
             tmp.raycastTarget = false;
 
             var fuente = TMP_Settings.defaultFontAsset;

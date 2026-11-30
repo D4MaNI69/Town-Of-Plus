@@ -88,7 +88,12 @@
     <string name="TownOfUsMira.Role.ColegaRole">Colega</string>
     <string name="TownOfUsMira.Role.ColegaRole.IntroBlurb">Acompaña a un jugador</string>
     <string name="TownOfUsMira.Role.ColegaRole.MedDescription">Marca a un jugador vivo con Acompañar. Siempre verás una flecha hacia él. Si usa una habilidad, la flecha se oculta 3 segundos. Si muere, ganas 2 votos permanentes. En reunión, Esperanza intercambia todos los votos entre tú y tu acompañado.</string>
-    <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Acompaña a un jugador y usa Esperanza</string>
+    <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Acompaña a un jugador</string>
+
+    <string name="TownOfUsMira.Role.MonokumaRole">Monokuma</string>
+    <string name="TownOfUsMira.Role.MonokumaRole.IntroBlurb">Culpa a uno y espera el caos</string>
+    <string name="TownOfUsMira.Role.MonokumaRole.MedDescription">Elige a un jugador para culparlo, el deberá matar a alguien más y en la próxima reunión, si no te expulsan a ti o a tu culpable, ganarán</string>
+    <string name="TownOfUsMira.Role.MonokumaRole.TabDescription">Convierte a un culpable y gana con él</string>
 
   <!-- ── Razones de muerte ── -->
   <string name="DiedToRitualistaRole">Muerto por el Ritualista</string>
@@ -107,4 +112,5 @@
   <string name="DiedToAisladorRole">Muerto por el Aislador</string>
   <string name="DiedToDeudorRole">Muerto por el Deudor</string>
   <string name="DiedToColegaRole">Muerto por el Colega</string>
+  <string name="DiedToMonokumaRole">Muerto por el Monokuma</string>
 </resources>

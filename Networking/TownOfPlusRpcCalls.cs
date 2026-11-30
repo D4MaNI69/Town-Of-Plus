@@ -157,4 +157,38 @@ public enum TownOfPlusRpcCalls : uint
 
     /// <summary>El host confirma Esperanza (intercambio de votos de la pareja).</summary>
     ColegaEsperanzaConfirmada = 452,
+
+    // ── RESIDUO (impostor killing) ───────────────────────────────────────────
+
+    /// <summary>El Residuo pide al host dejar su cuerpo dentro de un ducto.</summary>
+    ResiduoDejarCuerpo = 453,
+
+    /// <summary>El host difunde el inicio del limo (posición, ducto y duración).</summary>
+    ResiduoInicio = 454,
+
+    /// <summary>Posición del limo del dueño hacia todos (unreliable).</summary>
+    ResiduoMovimiento = 455,
+
+    /// <summary>El host difunde la víctima válida actual (o 255 = ninguna).</summary>
+    ResiduoVictima = 456,
+
+    /// <summary>El host difunde el fin del limo (explosión y posible víctima).</summary>
+    ResiduoFin = 457,
+
+    /// <summary>Cancela Dejar Cuerpo (fallo de vent/spawn o rechazo del host).</summary>
+    ResiduoCancelar = 462,
+
+    // ── MONOKUMA (neutral killing) ───────────────────────────────────────────
+
+    /// <summary>El Monokuma convierte a un jugador vivo en su culpable.</summary>
+    MonokumaCulpar = 458,
+
+    /// <summary>El culpable usa su único Matar.</summary>
+    MonokumaMatar = 459,
+
+    /// <summary>El host resuelve el dúo (restaurar rol, Amnesiac o victoria).</summary>
+    MonokumaResolucion = 460,
+
+    /// <summary>El host difunde el expulsado de la reunión especial.</summary>
+    MonokumaResultadoVoto = 461,
 }

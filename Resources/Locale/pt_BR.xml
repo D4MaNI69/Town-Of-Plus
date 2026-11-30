@@ -99,5 +99,10 @@
   <string name="TownOfUsMira.Role.ColegaRole.IntroBlurb">Acompanhe e proteja um jogador</string>
   <string name="TownOfUsMira.Role.ColegaRole.MedDescription">Marque um jogador vivo com Acompanhar: a marca é permanente e você sempre verá uma flecha até ele. Se ele usar uma habilidade, a flecha se oculta por 3 segundos. Se ele morrer, seu voto conta em dobro. Na reunião, Esperança troca todos os votos entre você e seu acompanhado enquanto ele estiver vivo.</string>
   <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Acompanhe um jogador e use Esperança</string>
+
+  <string name="TownOfUsMira.Role.MonokumaRole">Monokuma</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.IntroBlurb">Transforme um jogador em seu culpado e aja com ele</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.MedDescription">Uma vez por partida, use Culpar em um jogador vivo: ele vira Crewmate e recebe um único Matar. Apenas vocês dois veem os nomes um do outro em rosa. Se o culpado morrer, você vira Amnesiac; se você morrer, ele recupera o papel anterior. Na reunião especial, expulsar um terceiro ou pular faz os dois vencerem.</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.TabDescription">Transforme um jogador em seu culpado e vença com ele</string>
   <string name="DiedToColegaRole">Morto pelo Colega</string>
 </resources>

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using MiraAPI.GameOptions;
@@ -5,6 +6,7 @@ using MiraAPI.Modifiers;
 using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
+using TownOfPlus.Assets;
 using TownOfPlus.Networking;
 using TownOfPlus.Options.Impostor.ImpostorSupport;
 using TownOfPlus.Roles.Impostor.ImpostorSupport;
@@ -12,6 +14,7 @@ using TownOfPlus.Utilities;
 using TownOfUs.Modifiers.Game.Alliance;
 using TownOfUs.Utilities;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TownOfPlus.Modules;
 
@@ -49,6 +52,16 @@ public static class AbogadoManager
 
     /// <summary>La reunión actual tiene Terminar activo (skip forzado).</summary>
     public static bool TerminarActivo { get; private set; }
+
+    // ── ANIMACIÓN A PANTALLA COMPLETA DE «TERMINAR» ─────────────────────────
+    private static GameObject? _terminarRoot;
+    private static CanvasGroup? _terminarGroup;
+    private static RectTransform? _terminarImagen;
+    private static bool _terminarAnimando;
+    private static IEnumerator? _terminarCoroutine;
+
+    /// <summary>El auto-Terminar de la 1ª reunión ya se intentó (evita spam).</summary>
+    private static bool _autoTerminarIntentado;
 
     // ── FASE: solo en VOTACIÓN tiene sentido Terminar ────────────────────────
 
@@ -95,6 +108,22 @@ public static class AbogadoManager
             }
         }
         return false;
+    }
+
+    /// <summary>Primer Abogado vivo de la partida (o null).</summary>
+    private static PlayerControl? AbogadoVivo()
+    {
+        foreach (var p in PlayerControl.AllPlayerControls)
+        {
+            if (p != null && p.Data != null &&
+                p.Data.Role is AbogadoRole &&
+                !p.Data.IsDead && !p.Data.Disconnected)
+            {
+                return p;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Temporizador del watchdog de modifiers (0.5 s).</summary>
@@ -177,6 +206,8 @@ public static class AbogadoManager
         _chantajeado = SinMarca;
         TerminarActivo = false;
         _tiempoWatchdog = 0f;
+        _autoTerminarIntentado = false;
+        LimpiarAnimacionTerminar();
     }
 
     public static void ReiniciarJugador(PlayerControl jugador)
@@ -275,6 +306,9 @@ public static class AbogadoManager
     {
         TerminarActivo = true;
 
+        // Animación a pantalla completa en TODOS los clientes de la reunión.
+        MostrarAnimacionTerminar();
+
         var meeting = MeetingHud.Instance;
         if (meeting == null || meeting.playerStates == null)
         {
@@ -306,6 +340,187 @@ public static class AbogadoManager
         {
             // Un fallo visual no rompe la reunión.
         }
+    }
+
+    // ── ANIMACIÓN «TERMINAR» (pantalla completa, todos los clientes) ────────
+
+    /// <summary>Duración de la entrada suave (desenfoque) de la imagen.</summary>
+    private const float EntradaTerminar = 1f;
+
+    /// <summary>Tiempo que la imagen permanece visible.</summary>
+    private const float VisibleTerminar = 4f;
+
+    /// <summary>Duración del fundido de salida.</summary>
+    private const float SalidaTerminar = 1.5f;
+
+    /// <summary>
+    ///     Muestra la animación de Terminar (terminar_reunion.png + shhh.wav).
+    ///     La llama <see cref="AplicarTerminar"/> en cada cliente, así que se ve
+    ///     en toda la reunión. Entrada suave 1 s, ~4 s visible y salida 1,5 s.
+    /// </summary>
+    public static void MostrarAnimacionTerminar()
+    {
+        if (_terminarAnimando)
+        {
+            return;
+        }
+
+        _terminarAnimando = true;
+        _terminarCoroutine = Coroutines.Start(CoAnimacionTerminar());
+    }
+
+    private static IEnumerator CoAnimacionTerminar()
+    {
+        try
+        {
+            CrearOverlayTerminar();
+        }
+        catch
+        {
+            // Un fallo visual nunca rompe la reunión.
+        }
+
+        try
+        {
+            AudioTop.Sonar(SonidosTop.Shhh);
+        }
+        catch
+        {
+            // Sin sonido, la animación continúa.
+        }
+
+        // ENTRADA (desenfoque suave): fundido 0→1 + zoom 1.08→1.
+        var transcurrido = 0f;
+        while (transcurrido < EntradaTerminar)
+        {
+            transcurrido += Time.deltaTime;
+            var progreso = Mathf.Clamp01(transcurrido / EntradaTerminar);
+
+            if (_terminarGroup != null)
+            {
+                _terminarGroup.alpha = progreso;
+            }
+
+            if (_terminarImagen != null)
+            {
+                var escala = Mathf.Lerp(1.08f, 1f, progreso);
+                _terminarImagen.localScale = new Vector3(escala, escala, 1f);
+            }
+
+            yield return null;
+        }
+
+        if (_terminarGroup != null)
+        {
+            _terminarGroup.alpha = 1f;
+        }
+
+        if (_terminarImagen != null)
+        {
+            _terminarImagen.localScale = Vector3.one;
+        }
+
+        yield return new WaitForSeconds(VisibleTerminar);
+
+        // SALIDA: fundido 1→0.
+        transcurrido = 0f;
+        while (transcurrido < SalidaTerminar)
+        {
+            transcurrido += Time.deltaTime;
+            if (_terminarGroup != null)
+            {
+                _terminarGroup.alpha = Mathf.Clamp01(1f - (transcurrido / SalidaTerminar));
+            }
+
+            yield return null;
+        }
+
+        DestruirOverlayTerminar();
+        _terminarAnimando = false;
+        _terminarCoroutine = null;
+    }
+
+    private static void CrearOverlayTerminar()
+    {
+        if (_terminarRoot != null)
+        {
+            return;
+        }
+
+        _terminarRoot = new GameObject("TOP_AbogadoTerminar");
+        UnityEngine.Object.DontDestroyOnLoad(_terminarRoot);
+
+        var canvas = _terminarRoot.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 3100;
+
+        var scaler = _terminarRoot.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        _terminarGroup = _terminarRoot.AddComponent<CanvasGroup>();
+        _terminarGroup.alpha = 0f;
+
+        var imagenGo = new GameObject("TerminarImagen");
+        imagenGo.transform.SetParent(_terminarRoot.transform, false);
+
+        var imagen = imagenGo.AddComponent<Image>();
+        imagen.sprite = TownofplusAssets.TerminarReunion.LoadAsset();
+        imagen.color = Color.white;
+        imagen.raycastTarget = false;
+        imagen.preserveAspect = true;
+
+        _terminarImagen = imagen.rectTransform;
+        _terminarImagen.anchorMin = Vector2.zero;
+        _terminarImagen.anchorMax = Vector2.one;
+        _terminarImagen.offsetMin = Vector2.zero;
+        _terminarImagen.offsetMax = Vector2.zero;
+        _terminarImagen.localScale = new Vector3(1.08f, 1.08f, 1f);
+    }
+
+    private static void DestruirOverlayTerminar()
+    {
+        try
+        {
+            if (_terminarRoot != null)
+            {
+                UnityEngine.Object.Destroy(_terminarRoot);
+            }
+        }
+        catch
+        {
+            // Ignorar.
+        }
+
+        _terminarRoot = null;
+        _terminarGroup = null;
+        _terminarImagen = null;
+    }
+
+    /// <summary>
+    ///     Corta la animación y destruye el overlay (fin de reunión, inicio de
+    ///     ronda o reinicio de partida). Nunca deja la imagen pegada encima del
+    ///     juego.
+    /// </summary>
+    public static void LimpiarAnimacionTerminar()
+    {
+        if (_terminarCoroutine != null)
+        {
+            try
+            {
+                Coroutines.Stop(_terminarCoroutine);
+            }
+            catch
+            {
+                // Si ya terminó, no pasa nada.
+            }
+
+            _terminarCoroutine = null;
+        }
+
+        _terminarAnimando = false;
+        DestruirOverlayTerminar();
     }
 
     /// <summary>
@@ -565,10 +780,23 @@ public static class AbogadoManager
         // ── AUTO-TERMINAR en la 1ª reunión al entrar en votación ──
         // Solo la primera reunión (ReunionesContadas == 1) y nunca usado antes
         // (UltimaReunionUso == 0). Se activa sin que el Abogado pulse el botón.
+        // SOLO el HOST lo dispara y lo DIFUNDE: así todos los clientes ejecutan
+        // AplicarTerminar (animación a pantalla completa incluida) y el skip
+        // queda sincronizado. Antes solo se marcaba en local y la animación
+        // nunca se veía en la 1ª reunión.
         if (ReunionesContadas == 1 && UltimaReunionUso <= 0 && !TerminarActivo &&
-            MeetingHud.Instance != null && EnVotacion && EsAbogadoPresente())
+            !_autoTerminarIntentado && MeetingHud.Instance != null && EnVotacion &&
+            EsAbogadoPresente())
         {
-            GastarTerminar(byte.MaxValue); // byte.MaxValue = activación automática del sistema
+            if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
+            {
+                _autoTerminarIntentado = true;
+                var abogado = AbogadoVivo();
+                if (abogado != null)
+                {
+                    AbogadoRpc.EnviarTerminar(abogado);
+                }
+            }
         }
 
         if (!TerminarActivo || MeetingHud.Instance == null || !EnVotacion)

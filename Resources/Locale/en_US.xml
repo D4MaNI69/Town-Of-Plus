@@ -110,5 +110,10 @@
   <string name="TownOfUsMira.Role.ColegaRole.IntroBlurb">Stay close and protect a player</string>
   <string name="TownOfUsMira.Role.ColegaRole.MedDescription">Mark a living player with Accompany: the mark is permanent and you will always see an arrow toward them. If they use an ability, the arrow hides for 3 seconds. If they die, your vote counts twice. In meetings, Hope swaps all votes between you and your companion while they are alive.</string>
   <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Accompany a player and use Hope</string>
+
+  <string name="TownOfUsMira.Role.MonokumaRole">Monokuma</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.IntroBlurb">Turn a player into your culprit and act together</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.MedDescription">Once per game, use Blame on a living player: they become a Crewmate and get a single Kill. Only the two of you see each other's names in pink. If the culprit dies, you become the Amnesiac; if you die, they recover their previous role. In the special meeting, ejecting a third party or skipping makes both of you win.</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.TabDescription">Turn a player into your culprit and win together</string>
   <string name="DiedToColegaRole">Killed by the Companion</string>
 </resources>
