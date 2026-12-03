@@ -200,7 +200,7 @@ public enum TownOfPlusRpcCalls : uint
     /// <summary>El host difunde el código y si el Analista murió por misguess.</summary>
     AnalistaResultado = 464,
 
-    // ── ANOMALÍA (neutral outlier) ───────────────────────────────────────────
+    // ── ANOMALÍA (neutral outlier) ────────────────────────────────────────────
 
     /// <summary>El cliente atacante pide al host convertir a la Anomalía.</summary>
     AnomaliaSolicitarConversion = 465,
@@ -223,4 +223,5 @@ public enum TownOfPlusRpcCalls : uint
 
     /// <summary>El host difunde el aviso de kill del Cuervo a los impostores.</summary>
     CuervoAvisoKill = 470,
+
 }

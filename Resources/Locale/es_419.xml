@@ -115,6 +115,7 @@
     <string name="TownOfUsMira.Role.CuervoRole.MedDescription">Al asesinar, todos los impostores oyen tu graznido y saben que fuiste tú. Con Acecho ves flechas hacia todos los jugadores vivos durante unos segundos.</string>
     <string name="TownOfUsMira.Role.CuervoRole.TabDescription">Acecha y caza desde las sombras</string>
 
+
   <!-- ── Razones de muerte ── -->
   <string name="DiedToRitualistaRole">Muerto por el Ritualista</string>
   <string name="DiedToSaboteadorRole">Muerto por el Saboteador</string>
@@ -137,4 +138,5 @@
   <string name="DiedToAnomaliaRole">Muerto por la Anomalía</string>
   <string name="DiedToBenefactorRole">Muerto por el Benefactor</string>
   <string name="DiedToCuervoRole">Muerto por el Cuervo</string>
+
 </resources>

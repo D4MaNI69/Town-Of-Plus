@@ -380,7 +380,7 @@ public static class MonokumaManager
 
     public static void MostrarMensajeReunion()
     {
-        if (TiempoMuerte < 0f)
+        if (_mensajeMostrado || TiempoMuerte < 0f)
         {
             return;
         }
@@ -536,6 +536,7 @@ public static class MonokumaManager
         catch
         {
             return false;
+
         }
     }
 
