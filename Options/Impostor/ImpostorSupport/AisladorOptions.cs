@@ -1,10 +1,10 @@
 using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
-using TownOfPlus.Roles.Crewmate.CrewmateSupport;
+using TownOfPlus.Roles.Impostor.ImpostorSupport;
 using UnityEngine;
 
-namespace TownOfPlus.Options.Crewmate.CrewmateSupport;
+namespace TownOfPlus.Options.Impostor.ImpostorSupport;
 
 public sealed class AisladorOptions : AbstractRoleOptionGroup<AisladorRole>
 {

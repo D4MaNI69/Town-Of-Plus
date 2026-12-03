@@ -5,28 +5,28 @@ using MiraAPI.Utilities.Assets;
 using TownOfPlus.Assets;
 using TownOfPlus.Modules;
 using TownOfPlus.Networking;
-using TownOfPlus.Options.Crewmate.CrewmateSupport;
+using TownOfPlus.Options.Impostor.ImpostorSupport;
 using TownOfPlus.Utilities;
 using TownOfUs.Modules.Wiki;
 using TownOfUs.Roles;
 using TownOfUs.Utilities;
 using UnityEngine;
 
-namespace TownOfPlus.Roles.Crewmate.CrewmateSupport;
+namespace TownOfPlus.Roles.Impostor.ImpostorSupport;
 
 /// <summary>
-///     El Aislador (Crewmate Support) marca jugadores vivos con Soplar y los
+///     El Aislador (Impostor Support) marca jugadores vivos con Soplar y los
 ///     encierra en una burbuja con Burbuja (3 s sin moverse ni usar botones).
 ///     Con Escudo se protege a sí mismo: burbuja que lo sigue, inmune a kills
 ///     durante unos segundos (copiado del escudo/barrier de TOU Mira), aunque
 ///     mientras dura no puede usar Soplar ni Burbuja.
-///     Su color propio es #109FB9.
+///     Usa el color estándar de los roles impostor.
 /// </summary>
 public sealed class AisladorRole(IntPtr cppPtr)
-    : CrewmateRole(cppPtr), ITownOfUsRole, IWikiDiscoverable
+    : ImpostorRole(cppPtr), ITownOfUsRole, IWikiDiscoverable
 {
-    /// <summary>Color propio del Aislador (#109FB9).</summary>
-    public static readonly Color32 AisladorColor = new(16, 159, 185, 255);
+    /// <summary>Color estándar de los roles impostor.</summary>
+    public static readonly Color32 AisladorColor = Palette.ImpostorRed;
 
     public string LocaleKey => "Aislador";
     public string RoleName => "Aislador";
@@ -41,8 +41,8 @@ public sealed class AisladorRole(IntPtr cppPtr)
         RoleLongDescription + MiscUtils.AppendOptionsText(GetType());
 
     public Color RoleColor => AisladorColor;
-    public ModdedRoleTeams Team => ModdedRoleTeams.Crewmate;
-    public RoleAlignment RoleAlignment => RoleAlignment.CrewmateSupport;
+    public ModdedRoleTeams Team => ModdedRoleTeams.Impostor;
+    public RoleAlignment RoleAlignment => RoleAlignment.ImpostorSupport;
 
     [HideFromIl2Cpp] public List<CustomButtonWikiDescription> Abilities { get; } =
     [

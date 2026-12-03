@@ -47,7 +47,7 @@ public sealed class ErmitanoRole(IntPtr cppPtr)
     [
         new("Escape",
             "Abre el canal de Escape y teletranspórtate al punto del cursor " +
-            "(quedas invisible unos segundos). No funciona en paredes.",
+            "(quedas invisible unos segundos).",
             SpritesErmitano.BotonEscapeAsset),
     ];
 

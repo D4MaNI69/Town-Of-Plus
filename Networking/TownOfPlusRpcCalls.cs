@@ -157,4 +157,70 @@ public enum TownOfPlusRpcCalls : uint
 
     /// <summary>El host confirma Esperanza (intercambio de votos de la pareja).</summary>
     ColegaEsperanzaConfirmada = 452,
+
+    // ── RESIDUO (impostor killing) ───────────────────────────────────────────
+
+    /// <summary>El Residuo pide al host dejar su cuerpo dentro de un ducto.</summary>
+    ResiduoDejarCuerpo = 453,
+
+    /// <summary>El host difunde el inicio del limo (posición, ducto y duración).</summary>
+    ResiduoInicio = 454,
+
+    /// <summary>Posición del limo del dueño hacia todos (unreliable).</summary>
+    ResiduoMovimiento = 455,
+
+    /// <summary>El host difunde la víctima válida actual (o 255 = ninguna).</summary>
+    ResiduoVictima = 456,
+
+    /// <summary>El host difunde el fin del limo (explosión y posible víctima).</summary>
+    ResiduoFin = 457,
+
+    /// <summary>Cancela Dejar Cuerpo (fallo de vent/spawn o rechazo del host).</summary>
+    ResiduoCancelar = 462,
+
+    // ── MONOKUMA (neutral killing) ───────────────────────────────────────────
+
+    /// <summary>El Monokuma convierte a un jugador vivo en su culpable.</summary>
+    MonokumaCulpar = 458,
+
+    /// <summary>El culpable usa su único Matar.</summary>
+    MonokumaMatar = 459,
+
+    /// <summary>El host resuelve el dúo (restaurar rol, Amnesiac o victoria).</summary>
+    MonokumaResolucion = 460,
+
+    /// <summary>El host difunde el expulsado de la reunión especial.</summary>
+    MonokumaResultadoVoto = 461,
+
+    // ── ANALISTA (crewmate investigative) ────────────────────────────────────
+
+    /// <summary>El Analista pide al host indagar a un jugador en reunión.</summary>
+    AnalistaSolicitarIndagar = 463,
+
+    /// <summary>El host difunde el código y si el Analista murió por misguess.</summary>
+    AnalistaResultado = 464,
+
+    // ── ANOMALÍA (neutral outlier) ───────────────────────────────────────────
+
+    /// <summary>El cliente atacante pide al host convertir a la Anomalía.</summary>
+    AnomaliaSolicitarConversion = 465,
+
+    /// <summary>El host avisa que la Anomalía se convirtió (solo su dueño lo ve).</summary>
+    AnomaliaConvertida = 466,
+
+    // ── BENEFACTOR (crewmate afterlife) ─────────────────────────────────────
+
+    /// <summary>El Benefactor pide al host entregar un modificador al completar una tarea.</summary>
+    BenefactorSolicitarRecompensa = 467,
+
+    /// <summary>El host avisa al tripulante premiado (flash + aviso opcional).</summary>
+    BenefactorRecompensaEntregada = 468,
+
+    // ── CUERVO (impostor support) ────────────────────────────────────────────
+
+    /// <summary>El Cuervo activa Acecho (flechas hacia todos los vivos).</summary>
+    CuervoAcecho = 469,
+
+    /// <summary>El host difunde el aviso de kill del Cuervo a los impostores.</summary>
+    CuervoAvisoKill = 470,
 }

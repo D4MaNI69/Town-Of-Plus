@@ -2,7 +2,7 @@ using System;
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
 using TownOfPlus.Modules;
-using TownOfPlus.Roles.Crewmate.CrewmateSupport;
+using TownOfPlus.Roles.Impostor.ImpostorSupport;
 
 namespace TownOfPlus.Networking;
 

@@ -110,5 +110,33 @@
   <string name="TownOfUsMira.Role.ColegaRole.IntroBlurb">Stay close and protect a player</string>
   <string name="TownOfUsMira.Role.ColegaRole.MedDescription">Mark a living player with Accompany: the mark is permanent and you will always see an arrow toward them. If they use an ability, the arrow hides for 3 seconds. If they die, your vote counts twice. In meetings, Hope swaps all votes between you and your companion while they are alive.</string>
   <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Accompany a player and use Hope</string>
+
+  <string name="TownOfUsMira.Role.MonokumaRole">Monokuma</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.IntroBlurb">Turn a player into your culprit and act together</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.MedDescription">Once per game, use Blame on a living player: they become a Crewmate and get a single Kill. Only the two of you see each other's names in pink. If the culprit dies, you become the Amnesiac; if you die, they recover their previous role. In the special meeting, ejecting a third party or skipping makes both of you win.</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.TabDescription">Turn a player into your culprit and win together</string>
   <string name="DiedToColegaRole">Killed by the Companion</string>
+
+  <string name="TownOfUsMira.Role.AnalistaRole">Analyst</string>
+  <string name="TownOfUsMira.Role.AnalistaRole.IntroBlurb">Investigate and uncover their codes.</string>
+  <string name="TownOfUsMira.Role.AnalistaRole.MedDescription">In meetings use Investigate on a player to reveal their 10-character code. The first use each meeting is free; later uses can kill you.</string>
+  <string name="TownOfUsMira.Role.AnalistaRole.TabDescription">Investigate players and reveal codes</string>
+  <string name="DiedToAnalistaRole">Killed by the Analyst</string>
+
+  <string name="TownOfUsMira.Role.AnomaliaRole">Anomaly</string>
+  <string name="TownOfUsMira.Role.AnomaliaRole.IntroBlurb">Immune until someone interacts with you</string>
+  <string name="TownOfUsMira.Role.AnomaliaRole.MedDescription">You are a neutral anomaly with no abilities or tasks. While you are the Anomaly you are immune to any kill or targeted ability; the attempt is detected but not applied. On the first valid attempt you become a random role from the attacker's faction (impostor, crewmate or neutral) taken from the roles enabled in the lobby. This conversion can only happen once per game.</string>
+  <string name="TownOfUsMira.Role.AnomaliaRole.TabDescription">Immune until someone interacts with you</string>
+  <string name="DiedToAnomaliaRole">Killed by the Anomaly</string>
+  <string name="TownOfUsMira.Role.BenefactorRole">Benefactor</string>
+  <string name="TownOfUsMira.Role.BenefactorRole.IntroBlurb">Complete tasks and grant modifiers to the crew.</string>
+  <string name="TownOfUsMira.Role.BenefactorRole.MedDescription">A dead crewmate who, by completing tasks as a ghost, grants a random modifier to a random living crewmate.</string>
+  <string name="TownOfUsMira.Role.BenefactorRole.TabDescription">Complete tasks to grant modifiers</string>
+  <string name="DiedToBenefactorRole">Killed by the Benefactor</string>
+
+  <string name="TownOfUsMira.Role.CuervoRole">Raven</string>
+  <string name="TownOfUsMira.Role.CuervoRole.IntroBlurb">Stalk and hunt from the shadows</string>
+  <string name="TownOfUsMira.Role.CuervoRole.MedDescription">Impostor support. When you kill, every impostor hears your caw and knows it was you; if the option is enabled, they also see an arrow toward you. With Stalk you see arrows toward every living player for a few seconds.</string>
+  <string name="TownOfUsMira.Role.CuervoRole.TabDescription">Stalk and hunt from the shadows</string>
+  <string name="DiedToCuervoRole">Killed by the Raven</string>
 </resources>

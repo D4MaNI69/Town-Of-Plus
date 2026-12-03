@@ -4,7 +4,7 @@ using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Hud;
 using TownOfPlus.Modules;
-using TownOfPlus.Roles.Crewmate.CrewmateSupport;
+using TownOfPlus.Roles.Impostor.ImpostorSupport;
 using UnityEngine;
 
 namespace TownOfPlus.Patches;

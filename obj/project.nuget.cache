@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "HuLQQMNB7NQ=",
+  "dgSpecHash": "QUeLpuujTb4=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\TOWN OF PLUS\\Townofplus.csproj",
+  "projectFilePath": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\PROYECT\\TOWN OF PLUS\\Townofplus.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Admin\\.nuget\\packages\\allofus.miraapi\\0.6.0\\allofus.miraapi.0.6.0.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\amongus.gamelibs.steam\\2026.9.29\\amongus.gamelibs.steam.2026.9.29.nupkg.sha512",

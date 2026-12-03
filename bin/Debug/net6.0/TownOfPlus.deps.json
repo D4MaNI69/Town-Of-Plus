@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v6.0": {
-      "TownOfPlus/1.0.8": {
+      "TownOfPlus/2.0.0": {
         "dependencies": {
           "AllOfUs.MiraAPI": "0.6.0",
           "Reactor": "2.5.1-ci.400",
@@ -49,7 +49,7 @@
     }
   },
   "libraries": {
-    "TownOfPlus/1.0.8": {
+    "TownOfPlus/2.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

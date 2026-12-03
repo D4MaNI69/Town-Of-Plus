@@ -337,6 +337,16 @@ public static class AfterlifeManager
             yield break;
         }
 
+        yield return CoIntentarBenefactor();
+
+        if (AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Started ||
+            KamikazeManager.DetonacionActivada)
+        {
+            TownOfPlusPlugin.Instance?.Log.LogInfo(
+                "[Afterlife] El juego terminó durante la conversión → se cancela el resto de afterlife.");
+            yield break;
+        }
+
         yield return CoIntentarSaboteador();
 
         if (AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Started ||
@@ -547,6 +557,76 @@ public static class AfterlifeManager
         ConvertirHuesped(candidatos[0]);
     }
 
+    /// <summary>
+    ///     BENEFACTOR (afterlife crew): SOLO para tripulantes muertos (cuando
+    ///     vivos). Mismo patrón que el Cerrajero/Huésped: filtra con
+    ///     GetRoleWhenAlive, CanGetGhostRole y PuedeRecibirAfterlife, baraja y
+    ///     elige 1. Luego entrega modificadores al completar tareas.
+    /// </summary>
+    private static IEnumerator CoIntentarBenefactor()
+    {
+        // Leer los sliders vanilla del rol: # DE ROL (Count) y PROBABILIDAD % (Chance).
+        var data = CustomRoleUtils.GetAssignData((RoleTypes)RoleId.Get<BenefactorRole>());
+
+        // 1. Desactivado si el slider # DE ROL está en 0, o ya hay tantos
+        //    Benefactores convertidos como permite el slider # DE ROL.
+        if (data.Count <= 0)
+        {
+            yield break;
+        }
+
+        var activos = CustomRoleUtils.GetActiveRoles().OfType<BenefactorRole>().Count();
+        if (activos >= data.Count)
+        {
+            yield break;
+        }
+
+        // 2-3. Probabilidad del slider PROBABILIDAD % (patrón TOU Mira: HashRandom).
+        var chance = data.Chance;
+        if (chance < 100 && HashRandom.Next(101) > chance)
+        {
+            yield break;
+        }
+
+        // Filtros de elegibilidad (patrón de Haunter/Spectre de TOU Mira):
+        // - muerto O expulsado en ESTA reunión (x == _exiliadoActual). TOU
+        //   Mira usa exactamente (x.Data.IsDead || x == exiled) para sus
+        //   ghost roles, así que un tripulante expulsado también puede recibir
+        //   el Benefactor en la misma reunión (salvo roles que ganan al ser
+        //   expulsados: los bloquean EsRolDeExpulsion/PuedeRecibirAfterlife).
+        // - no desconectado
+        // - facción tripulante cuando VIVO (GetRoleWhenAlive)
+        // - que no sea ya un afterlife (CanGetGhostRole)
+        var candidatos = PlayerControl.AllPlayerControls.ToArray().Where(x =>
+            x != null && x.Data != null && !x.Data.Disconnected &&
+            (x.Data.IsDead || x == _exiliadoActual) &&
+            !EsRolDeExpulsion(x.GetRoleWhenAlive()) &&
+            x.Data.Role is not BenefactorRole &&
+            x.CanGetGhostRole() &&
+            PuedeRecibirAfterlife(x) &&
+            EsTripulanteCuandoVivo(x)).ToList();
+
+        TownOfPlusPlugin.Instance?.Log.LogInfo(
+            $"[Benefactor] WrapUp: {candidatos.Count} tripulantes muertos elegibles.");
+
+        if (candidatos.Count == 0)
+        {
+            yield break;
+        }
+
+        // Barajado aleatorio y elección de 1 (patrón Shuffle + TakeFirst).
+        for (var i = candidatos.Count - 1; i > 0; i--)
+        {
+            var j = HashRandom.Next(i + 1);
+            (candidatos[i], candidatos[j]) = (candidatos[j], candidatos[i]);
+        }
+
+        TownOfPlusPlugin.Instance?.Log.LogInfo(
+            $"[Benefactor] WrapUp: convirtiendo a {candidatos[0].Data?.PlayerName} en Benefactor.");
+
+        ConvertirBenefactor(candidatos[0]);
+    }
+
     private static IEnumerator CoIntentarSaboteador()
     {
         // ── SABOTEADOR (afterlife impostor) ─────────────────────────────────
@@ -703,6 +783,29 @@ public static class AfterlifeManager
         }
 
         jugador.RpcChangeRole(RoleId.Get<HuespedRole>());
+    }
+
+    /// <summary>
+    ///     Conversión de un tripulante muerto a Benefactor por RPC del host.
+    ///     Mismo patrón que ConvertirHuesped: RpcChangeRole para convertir un
+    ///     muerto cuyo rol actual ya es su fantasma vanilla.
+    /// </summary>
+    public static void ConvertirBenefactor(PlayerControl jugador)
+    {
+        if (jugador?.Data == null)
+        {
+            return;
+        }
+
+        // REGLA NO NEGOCIABLE: NUNCA asignar afterlife a un jugador VIVO.
+        if (!jugador.Data.IsDead)
+        {
+            TownOfPlusPlugin.Instance?.Log.LogWarning(
+                $"[Afterlife] INTENTO BLOQUEADO: convertir a VIVO {jugador.Data.PlayerName} en Benefactor afterlife.");
+            return;
+        }
+
+        jugador.RpcChangeRole(RoleId.Get<BenefactorRole>());
     }
 
     /// <summary>

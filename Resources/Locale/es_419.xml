@@ -88,7 +88,32 @@
     <string name="TownOfUsMira.Role.ColegaRole">Colega</string>
     <string name="TownOfUsMira.Role.ColegaRole.IntroBlurb">Acompaña a un jugador</string>
     <string name="TownOfUsMira.Role.ColegaRole.MedDescription">Marca a un jugador vivo con Acompañar. Siempre verás una flecha hacia él. Si usa una habilidad, la flecha se oculta 3 segundos. Si muere, ganas 2 votos permanentes. En reunión, Esperanza intercambia todos los votos entre tú y tu acompañado.</string>
-    <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Acompaña a un jugador y usa Esperanza</string>
+    <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Acompaña a un jugador</string>
+
+    <string name="TownOfUsMira.Role.MonokumaRole">Monokuma</string>
+    <string name="TownOfUsMira.Role.MonokumaRole.IntroBlurb">Culpa a uno y espera el caos</string>
+    <string name="TownOfUsMira.Role.MonokumaRole.MedDescription">Elige a un jugador para culparlo, el deberá matar a alguien más y en la próxima reunión, si no te expulsan a ti o a tu culpable, ganarán</string>
+    <string name="TownOfUsMira.Role.MonokumaRole.TabDescription">Convierte a un culpable y gana con él</string>
+
+    <string name="TownOfUsMira.Role.AnalistaRole">Analista</string>
+    <string name="TownOfUsMira.Role.AnalistaRole.IntroBlurb">Indaga jugadores y revela códigos.</string>
+    <string name="TownOfUsMira.Role.AnalistaRole.MedDescription">En reunión Indagar jugadores para revelar su código. El primer uso de cada reunión es gratis; los siguientes pueden matarte. Compara codigos para revelar traidores, los tripulantes compartiran 9 caracteres identicos mientras que los traidores solo 8</string>
+    <string name="TownOfUsMira.Role.AnalistaRole.TabDescription">Indaga jugadores y revela códigos</string>
+
+    <string name="TownOfUsMira.Role.AnomaliaRole">Anomalía</string>
+    <string name="TownOfUsMira.Role.AnomaliaRole.IntroBlurb">Tu faccion la definen los demas</string>
+    <string name="TownOfUsMira.Role.AnomaliaRole.MedDescription">Te conviertes en un rol aleatorio de la facción del atacante. Esta conversión solo puede ocurrir una vez por partida.</string>
+    <string name="TownOfUsMira.Role.AnomaliaRole.TabDescription">Inmune hasta que alguien interactúe contigo</string>
+
+    <string name="TownOfUsMira.Role.BenefactorRole">Benefactor</string>
+    <string name="TownOfUsMira.Role.BenefactorRole.IntroBlurb">Completa tareas y entrega modificadores.</string>
+    <string name="TownOfUsMira.Role.BenefactorRole.MedDescription">Tripulante fallecido que, al completar tareas siendo fantasma, entrega un modificador aleatorio a un tripulante vivo aleatorio.</string>
+    <string name="TownOfUsMira.Role.BenefactorRole.TabDescription">Completa tareas para entregar modificadores</string>
+
+    <string name="TownOfUsMira.Role.CuervoRole">Cuervo</string>
+    <string name="TownOfUsMira.Role.CuervoRole.IntroBlurb">Acecha y caza sin ser visto</string>
+    <string name="TownOfUsMira.Role.CuervoRole.MedDescription">Al asesinar, todos los impostores oyen tu graznido y saben que fuiste tú. Con Acecho ves flechas hacia todos los jugadores vivos durante unos segundos.</string>
+    <string name="TownOfUsMira.Role.CuervoRole.TabDescription">Acecha y caza desde las sombras</string>
 
   <!-- ── Razones de muerte ── -->
   <string name="DiedToRitualistaRole">Muerto por el Ritualista</string>
@@ -107,4 +132,9 @@
   <string name="DiedToAisladorRole">Muerto por el Aislador</string>
   <string name="DiedToDeudorRole">Muerto por el Deudor</string>
   <string name="DiedToColegaRole">Muerto por el Colega</string>
+  <string name="DiedToMonokumaRole">Muerto por el Monokuma</string>
+  <string name="DiedToAnalistaRole">Muerto por el Analista</string>
+  <string name="DiedToAnomaliaRole">Muerto por la Anomalía</string>
+  <string name="DiedToBenefactorRole">Muerto por el Benefactor</string>
+  <string name="DiedToCuervoRole">Muerto por el Cuervo</string>
 </resources>

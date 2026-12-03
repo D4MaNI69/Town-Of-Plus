@@ -368,6 +368,20 @@ public static class SonidosTop
     public static AudioPersonalizable Revive { get; } =
         new("Revive", "TownOfPlus.Resources.Sound.Revive.wav");
 
+    /// <summary>Secuencia ROTO del Monokuma (reunión especial).</summary>
+    public static AudioPersonalizable Rota1 { get; } =
+        new("rota1", "TownOfPlus.Resources.Sound.rota.rota1.wav");
+
+    public static AudioPersonalizable Rota2 { get; } =
+        new("rota2", "TownOfPlus.Resources.Sound.rota.rota2.wav");
+
+    public static AudioPersonalizable Rota3 { get; } =
+        new("rota3", "TownOfPlus.Resources.Sound.rota.rota3.wav");
+
+    /// <summary>Sonido «shhh» al usar Terminar (Abogado).</summary>
+    public static AudioPersonalizable Shhh { get; } =
+        new("shhh", "TownOfPlus.Resources.Sound.shhh.wav");
+
     /// <summary>Sonido de intro del Profesor (pantalla de rol).</summary>
     public static AudioPersonalizable ProfesorIntro { get; } =
         new("ProfesorIntro", "TownOfPlus.Resources.Sound.ProfesorIntro.wav");
@@ -375,6 +389,25 @@ public static class SonidosTop
     /// <summary>Sonido de intro del Aislador (pantalla de rol).</summary>
     public static AudioPersonalizable AisladorIntro { get; } =
         new("AisladorIntro", "TownOfPlus.Resources.Sound.AisladorIntro.wav");
+
+    /// <summary>Sonido de intro del Residuo (pantalla de rol).</summary>
+    public static AudioPersonalizable ResiduoIntro { get; } =
+        new("ResiduoIntro", "TownOfPlus.Resources.Sound.ResiduoIntro.wav");
+
+    /// <summary>
+    ///     Graznido del Cuervo (Resources/Sound/owl.wav): suena al asesinar y
+    ///     en la pantalla de rol. Solo lo oyen los impostores.
+    /// </summary>
+    public static AudioPersonalizable CuervoOwl { get; } =
+        new("owl", "TownOfPlus.Resources.Sound.owl.wav");
+
+    /// <summary>Sonido EN BUCLE del limo mientras se mueve (espacial).</summary>
+    public static AudioPersonalizable SlimeMovimiento { get; } =
+        new("slimemovimiento", "TownOfPlus.Resources.Sound.slimemovimiento.wav");
+
+    /// <summary>Explosión del limo al agotarse el tiempo (espacial).</summary>
+    public static AudioPersonalizable Explosion { get; } =
+        new("Explosion", "TownOfPlus.Resources.Sound.Explosion.wav");
 
     /// <summary>
     ///     Sonido al CERRAR una puerta — Resources/Sound/conspiranoico/hay.wav

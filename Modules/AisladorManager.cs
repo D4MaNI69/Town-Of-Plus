@@ -1,6 +1,6 @@
 using MiraAPI.Utilities;
 using TownOfPlus.Assets;
-using TownOfPlus.Roles.Crewmate.CrewmateSupport;
+using TownOfPlus.Roles.Impostor.ImpostorSupport;
 using TownOfPlus.Utilities;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -70,6 +70,7 @@ public static class AisladorManager
     {
         Marcados.Clear();
         EnBurbuja.Clear();
+        _coloresOriginales.Clear();
         EscudoActivo = false;
         _finBurbuja = 0f;
         _finEscudo = 0f;
@@ -194,6 +195,14 @@ public static class AisladorManager
 
     // ── TINTE DE NOMBRES (solo visible para el Aislador) ────────────────────
 
+    /// <summary>
+    ///     Color real del nombre antes de teñirlo, por jugador. Necesario
+    ///     porque el color del Aislador ahora ES el rojo de impostor: comparar
+    ///     contra ese color confundiría a los compañeros impostores (cuyo
+    ///     nombre ya es rojo) y se les borraría el tinte de equipo.
+    /// </summary>
+    private static readonly System.Collections.Generic.Dictionary<byte, Color> _coloresOriginales = new();
+
     private static void AplicarTinteNombres()
     {
         if (!EsLocalAislador)
@@ -208,13 +217,22 @@ public static class AisladorManager
                 continue;
             }
 
-            if (Marcados.Contains(p.PlayerId) && !p.Data.IsDead)
+            var texto = p.cosmetics.nameText;
+            var debeTintar = Marcados.Contains(p.PlayerId) && !p.Data.IsDead;
+
+            if (debeTintar)
             {
-                p.cosmetics.nameText.color = AisladorRole.AisladorColor;
+                if (!_coloresOriginales.ContainsKey(p.PlayerId))
+                {
+                    _coloresOriginales[p.PlayerId] = texto.color;
+                }
+
+                texto.color = AisladorRole.AisladorColor;
             }
-            else if (p.cosmetics.nameText.color == AisladorRole.AisladorColor)
+            else if (_coloresOriginales.TryGetValue(p.PlayerId, out var original))
             {
-                p.cosmetics.nameText.color = Color.white;
+                texto.color = original;
+                _coloresOriginales.Remove(p.PlayerId);
             }
         }
     }

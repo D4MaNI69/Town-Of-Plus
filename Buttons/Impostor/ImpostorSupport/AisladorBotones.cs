@@ -5,13 +5,13 @@ using MiraAPI.Utilities.Assets;
 using TownOfPlus.Assets;
 using TownOfPlus.Modules;
 using TownOfPlus.Networking;
-using TownOfPlus.Options.Crewmate.CrewmateSupport;
-using TownOfPlus.Roles.Crewmate.CrewmateSupport;
+using TownOfPlus.Options.Impostor.ImpostorSupport;
+using TownOfPlus.Roles.Impostor.ImpostorSupport;
 using TownOfUs.Buttons;
 using TownOfUs.Utilities;
 using UnityEngine;
 
-namespace TownOfPlus.Buttons.Crewmate.CrewmateSupport;
+namespace TownOfPlus.Buttons.Impostor.ImpostorSupport;
 
 /// <summary>
 ///     Botones del Aislador (Town Of Plus):

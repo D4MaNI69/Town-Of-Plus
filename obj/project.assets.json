@@ -4725,23 +4725,23 @@
     "C:\\Users\\Admin\\.nuget\\packages\\": {}
   },
   "project": {
-    "version": "1.0.8",
+    "version": "2.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\TOWN OF PLUS\\Townofplus.csproj",
+      "projectUniqueName": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\PROYECT\\TOWN OF PLUS\\Townofplus.csproj",
       "projectName": "TownOfPlus",
-      "projectPath": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\TOWN OF PLUS\\Townofplus.csproj",
+      "projectPath": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\PROYECT\\TOWN OF PLUS\\Townofplus.csproj",
       "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\TOWN OF PLUS\\obj\\",
+      "outputPath": "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\PROYECT\\TOWN OF PLUS\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\TOWN OF PLUS\\NuGet.Config",
+        "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\PROYECT\\TOWN OF PLUS\\NuGet.Config",
         "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net6.0"
       ],
       "sources": {
-        "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\TOWN OF PLUS\\packages.local\\": {},
+        "C:\\Users\\Admin\\Desktop\\TOWN OF PLUS\\PROYECT\\TOWN OF PLUS\\packages.local\\": {},
         "https://api.nuget.org/v3/index.json": {},
         "https://nuget.bepinex.dev/v3/index.json": {},
         "https://nuget.reactor.gg/v3/index.json": {},

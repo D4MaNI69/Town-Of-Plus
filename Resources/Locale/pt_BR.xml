@@ -99,5 +99,33 @@
   <string name="TownOfUsMira.Role.ColegaRole.IntroBlurb">Acompanhe e proteja um jogador</string>
   <string name="TownOfUsMira.Role.ColegaRole.MedDescription">Marque um jogador vivo com Acompanhar: a marca é permanente e você sempre verá uma flecha até ele. Se ele usar uma habilidade, a flecha se oculta por 3 segundos. Se ele morrer, seu voto conta em dobro. Na reunião, Esperança troca todos os votos entre você e seu acompanhado enquanto ele estiver vivo.</string>
   <string name="TownOfUsMira.Role.ColegaRole.TabDescription">Acompanhe um jogador e use Esperança</string>
+
+  <string name="TownOfUsMira.Role.MonokumaRole">Monokuma</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.IntroBlurb">Transforme um jogador em seu culpado e aja com ele</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.MedDescription">Uma vez por partida, use Culpar em um jogador vivo: ele vira Crewmate e recebe um único Matar. Apenas vocês dois veem os nomes um do outro em rosa. Se o culpado morrer, você vira Amnesiac; se você morrer, ele recupera o papel anterior. Na reunião especial, expulsar um terceiro ou pular faz os dois vencerem.</string>
+  <string name="TownOfUsMira.Role.MonokumaRole.TabDescription">Transforme um jogador em seu culpado e vença com ele</string>
   <string name="DiedToColegaRole">Morto pelo Colega</string>
+
+  <string name="TownOfUsMira.Role.AnalistaRole">Analista</string>
+  <string name="TownOfUsMira.Role.AnalistaRole.IntroBlurb">Investigue e descubra os códigos.</string>
+  <string name="TownOfUsMira.Role.AnalistaRole.MedDescription">Na reunião use Investigar em um jogador para revelar o código de 10 caracteres. O primeiro uso de cada reunião é grátis; os próximos podem matar você.</string>
+  <string name="TownOfUsMira.Role.AnalistaRole.TabDescription">Investigue jogadores e revele códigos</string>
+  <string name="DiedToAnalistaRole">Morto pelo Analista</string>
+
+  <string name="TownOfUsMira.Role.AnomaliaRole">Anomalia</string>
+  <string name="TownOfUsMira.Role.AnomaliaRole.IntroBlurb">Imune até que alguém interaja com você</string>
+  <string name="TownOfUsMira.Role.AnomaliaRole.MedDescription">Você é uma anomalia neutra sem habilidades nem tarefas. Enquanto for a Anomalia você é imune a qualquer morte ou habilidade direcionada; a tentativa é detectada mas não é aplicada. Na primeira tentativa válida você se torna um papel aleatório da facção do atacante (impostor, tripulante ou neutro) retirado dos papéis habilitados na sala. Essa conversão só pode ocorrer uma vez por partida.</string>
+  <string name="TownOfUsMira.Role.AnomaliaRole.TabDescription">Imune até que alguém interaja com você</string>
+  <string name="DiedToAnomaliaRole">Morto pela Anomalia</string>
+  <string name="TownOfUsMira.Role.BenefactorRole">Benfeitor</string>
+  <string name="TownOfUsMira.Role.BenefactorRole.IntroBlurb">Complete tarefas e conceda modificadores à tripulação.</string>
+  <string name="TownOfUsMira.Role.BenefactorRole.MedDescription">Tripulante morto que, ao completar tarefas como fantasma, concede um modificador aleatório a um tripulante vivo aleatório.</string>
+  <string name="TownOfUsMira.Role.BenefactorRole.TabDescription">Complete tarefas para conceder modificadores</string>
+  <string name="DiedToBenefactorRole">Morto pelo Benfeitor</string>
+
+  <string name="TownOfUsMira.Role.CuervoRole">Corvo</string>
+  <string name="TownOfUsMira.Role.CuervoRole.IntroBlurb">Espreite e cace nas sombras</string>
+  <string name="TownOfUsMira.Role.CuervoRole.MedDescription">Impostor de apoio. Ao assassinar, todos os impostores ouvem seu grasnido e sabem que foi você; se a opção estiver ativa, também veem uma flecha até você. Com Espreitar você vê flechas até todos os jogadores vivos por alguns segundos.</string>
+  <string name="TownOfUsMira.Role.CuervoRole.TabDescription">Espreite e cace nas sombras</string>
+  <string name="DiedToCuervoRole">Morto pelo Corvo</string>
 </resources>

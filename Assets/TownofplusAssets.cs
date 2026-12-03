@@ -152,4 +152,62 @@ public static class TownofplusAssets
     public static LoadableAsset<Sprite> ColegaIcon { get; } = Utilities.SpritesColega.IconoRolAsset;
     public static LoadableAsset<Sprite> ColegaAcompanarButton { get; } = Utilities.SpritesColega.BotonAcompanarAsset;
     public static LoadableAsset<Sprite> ColegaEsperanzaButton { get; } = Utilities.SpritesColega.BotonEsperanzaAsset;
+
+    // ── RESIDUO (impostor killing) ───────────────────────────────────────────
+    // Ícono (200 ppu) y botón Dejar Cuerpo (100 ppu) — placeholders con
+    // fallback procedural en Utilities/SpritesResiduo.
+    public static LoadableAsset<Sprite> ResiduoIcon { get; } = Utilities.SpritesResiduo.IconoRolAsset;
+    public static LoadableAsset<Sprite> ResiduoDejarCuerpoButton { get; } =
+        Utilities.SpritesResiduo.BotonDejarCuerpoAsset;
+
+    // ── ANALISTA (investigative crew) ────────────────────────────────────────
+    // Ícono (200 ppu), botón Indagar (100 ppu) y overlay del nombre
+    // (100 ppu) — placeholders con fallback procedural en Utilities/SpritesAnalista.
+    public static LoadableAsset<Sprite> AnalistaIcon { get; } = Utilities.SpritesAnalista.IconoRolAsset;
+    public static LoadableAsset<Sprite> AnalistaIndagarButton { get; } =
+        Utilities.SpritesAnalista.BotonIndagarAsset;
+    public static LoadableAsset<Sprite> AnalistaCodeOverlay { get; } =
+        Utilities.SpritesAnalista.CodeOverlayAsset;
+
+    // ── ANOMALÍA (neutral outlier) ───────────────────────────────────────────
+    // Ícono (200 ppu) — Resources/Icons/Anomalia.png (o procedural).
+    public static LoadableAsset<Sprite> AnomaliaIcon { get; } = Utilities.SpritesAnomalia.IconoRolAsset;
+
+    // BENEFACTOR (crewmate afterlife): icono (200 ppu) - Resources/Icons/Benefactor.png (o procedural).
+    public static LoadableAsset<Sprite> BenefactorIcon { get; } = Utilities.SpritesBenefactor.IconoRolAsset;
+
+    // ── CUERVO (impostor support) ────────────────────────────────────────────
+    // Ícono (200 ppu), botón Acecho (100 ppu) y flecha (100 ppu) —
+    // Resources/Icons/Cuervo.png, Resources/Buttons/Acecho.png y
+    // Resources/Arrows/CuervoArrow.png (o procedurales).
+    public static LoadableAsset<Sprite> CuervoIcon { get; } = Utilities.SpritesCuervo.IconoRolAsset;
+    public static LoadableAsset<Sprite> CuervoAcechoButton { get; } = Utilities.SpritesCuervo.BotonAcechoAsset;
+    public static LoadableAsset<Sprite> CuervoArrow { get; } = Utilities.SpritesCuervo.FlechaAsset;
+
+    // ── MONOKUMA (neutral killing) ───────────────────────────────────────────
+    // Ícono (200 ppu) — Resources/Icons/monokuma.png
+    public static LoadableAsset<Sprite> MonokumaIcon { get; } =
+        new LoadableResourceAsset($"{IconsPath}.monokuma.png", 200);
+
+    // Botones (100 ppu) — Resources/Buttons/culpar.png y killculpable.png
+    public static LoadableAsset<Sprite> CulparButton { get; } =
+        new LoadableResourceAsset($"{ButtonsPath}.culpar.png", 100);
+
+    public static LoadableAsset<Sprite> KillCulpableButton { get; } =
+        new LoadableResourceAsset($"{ButtonsPath}.killculpable.png", 100);
+
+    // Secuencia ROTO (1920×1080) — Resources/roto1.png … roto3.png
+    public static LoadableAsset<Sprite> Roto1 { get; } =
+        new LoadableResourceAsset($"{ShortPath}.roto1.png", 100);
+
+    public static LoadableAsset<Sprite> Roto2 { get; } =
+        new LoadableResourceAsset($"{ShortPath}.roto2.png", 100);
+
+    public static LoadableAsset<Sprite> Roto3 { get; } =
+        new LoadableResourceAsset($"{ShortPath}.roto3.png", 100);
+
+    // Animación a PANTALLA COMPLETA del Abogado al usar Terminar
+    // (1920×1080) — Resources/terminar_reunion.png
+    public static LoadableAsset<Sprite> TerminarReunion { get; } =
+        new LoadableResourceAsset($"{ShortPath}.terminar_reunion.png", 100);
 }
