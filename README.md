@@ -32,7 +32,7 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
   <img src="./Resources/Headers/ImpApoy.png" alt="Impostor Soporte"/>
   <a href="#"><img width="10%" src="./Resources/Icons/Abogado.png" alt="Abogado"/></a>
   <a href="#"><img width="10%" src="./Resources/Icons/Cuervo.png" alt="Cuervo"/></a>
-  <a href="#"><img width="10%" src="./Resources/Icons/Aislador.png" alt="Aislador"/></a>
+  <a href="#"><img width="10%" src="./Resources/Icons/islador.png" alt="Aislador"/></a>
   <img src="./Resources/Headers/ImpOcul.png" alt="Impostor Ocultamiento"/>
   <a href="#"><img width="10%" src="./Resources/Icons/Kamikaze.png" alt="Kamikaze"/></a>
   <img src="./Resources/Headers/ImpAsesin.png" alt="Impostor Eliminación"/>
