@@ -68,8 +68,8 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
 
 ## Ideas de nuestra comunidad DISCORD
 
-Idea de Monokuma por "Charles Calvin"
-Idea de Benefactor por "Charles Calvin"
+Idea de Monokuma por "Charles Calvin".
+Idea de Benefactor por "Charles Calvin".
 
 ## Inspiraciones
 
