@@ -57,76 +57,6 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
 2. Una vez instalado Town Of Us Mira, coloca `TownOfPlus.dll` en la carpeta `[MODFOLDER]/BepInEx/plugins/`.
 3. Inicia Among Us. Todas las opciones de Town Of Plus aparecerán en la pestaña **Town Of Plus** en las opciones del vestíbulo.
 
-
-## Roles
-
-### Tripulante Poder
-
-**Profesor** — Reentrena tripulantes para cambiarles el rol  
-
-**Deudor** — Haz tratos y cobra favores  
-
-### Tripulante Soporte
-
-**Colega** — Acompaña a un jugador  
-
-**Víctima** — Guarda notas secretas que se revelan al morir  
-
-**Aislador** — Aísla a otros con burbujas  
-
-### Tripulante Investigativo
-
-**Ermitano** — Escapa al punto que marques con el cursor  
-
-**Ritualista** — Marca objetivos y sacrifica a los malos  
-
-### Tripulante del Más Allá
-
-**Cerrajero** — Abre y cierra puertas desde el más allá  
-
-**Huésped** — Posee a un jugador vivo desde el más allá  
-
-**Eco** — Espíritu con ancla  
-
-### Impostor Soporte
-
-**Abogado** — Chantajea jugadores y termina reuniones  
-
-### Impostor Ocultamiento
-
-**Kamikaze** — Engaña con tu ciclo de habilidades y detona al ser expulsado  
-
-### Impostor Asesino
-
-**Francotirador** — Recarga tu rifle y elimina desde la lejanía  
-
-**Residuo** — Abandona tu cuerpo y mata sin ser descubierto
-
-### Impostor Poder
-
-**Dictador** — Revélate y redirige votos como el Alcalde  
-
-### Impostor Más Allá
-
-**Saboteador** — Apaga las luces desde el más allá  
-
-### Neutral del Más Allá
-
-**Amalgama** — Resucita en un cuerpo con un rol nuevo  
-
-### Neutral Asesino
-
-**Monokuma** — Culpa a un jugador para ganar en reunion
-
-## Releases
-
-**Descargo de responsabilidad: el mod *no* está garantizado para funcionar en las últimas versiones de Among Us cuando el juego se actualiza.**
-
-| Versión del juego | Versión del mod | Town Of Us: Mira | Enlace de descarga |
-| ------------ | ----------- | ---------------- | ------------- |
-| 19.0 | 1.0.8 | [v1.0.7-beta1](https://github.com/D4MaNI69/Town-Of-Plus-/releases/tag/top) |
-| 19.0 | 2.0.0 | [v1.0.7-beta1+](https://github.com/D4MaNI69/Town-Of-Plus/releases/tag/top2) |
-
 ---
 
 ## Contribuciones y Créditos
@@ -144,3 +74,4 @@ Idea de Benefactor por "Charles Calvin"
 ## Inspiraciones
 
 Sin inspiraciones aún...
+
