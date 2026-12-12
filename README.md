@@ -125,7 +125,7 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
 | Versión del juego | Versión del mod | Town Of Us: Mira | Enlace de descarga |
 | ------------ | ----------- | ---------------- | ------------- |
 | 19.0 | 1.0.8 | [v1.0.7-beta1](https://github.com/D4MaNI69/Town-Of-Plus-/releases/tag/top) |
-| 19.0 | 2.0.0 | [v1.0.7-beta1+](https://github.com/D4MaNI69/Town-Of-Plus/releases/tag/top2) |
+| 19.0 | 2.5.0 | [v1.0.7-beta1+](https://github.com/D4MaNI69/Town-Of-Plus/releases/tag/top2) |
 
 ---
 

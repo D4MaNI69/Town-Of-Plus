@@ -29,14 +29,18 @@ public static class FrancotiradorRpc
         ReproducirDisparo();
 
         // La flecha del propio tirador tambiÃƒÂ©n aparece en su cliente (el RPC
-        // con LocalHandling.None no vuelve a ÃƒÂ©l).
-        try
+        // con LocalHandling.None no vuelve a ÃƒÂ©l). La option «Mostrar Flecha»
+        // decide si se dibuja en TODOS los clientes; el sonido siempre suena.
+        if (MostrarFlecha)
         {
-            FlechasDisparo.Crear(PlayerControl.LocalPlayer.PlayerId);
-        }
-        catch
-        {
-            // CosmÃƒÂ©tico.
+            try
+            {
+                FlechasDisparo.Crear(PlayerControl.LocalPlayer.PlayerId);
+            }
+            catch
+            {
+                // CosmÃƒÂ©tico.
+            }
         }
 
 
@@ -59,16 +63,40 @@ public static class FrancotiradorRpc
 
         // Flecha roja hacia el francotirador: cada cliente crea la suya,
         // apuntando en vivo a la posicion del tirador (estilo Titiritero).
-        try
+        if (MostrarFlecha)
         {
-            if (sender != null)
+            try
             {
-                FlechasDisparo.Crear(sender.PlayerId);
+                if (sender != null)
+                {
+                    FlechasDisparo.Crear(sender.PlayerId);
+                }
+            }
+            catch
+            {
+                // Cosmetico.
             }
         }
-        catch
+    }
+
+    /// <summary>
+    ///     ¿Dibujar la flecha del disparo? La option se sincroniza desde el
+    ///     host, así que todos los clientes toman la misma decisión.
+    /// </summary>
+    private static bool MostrarFlecha
+    {
+        get
         {
-            // Cosmetico.
+            try
+            {
+                return OptionGroupSingleton<FrancotiradorOptions>.Instance.MostrarFlecha.Value;
+            }
+            catch
+            {
+                // Si las options aún no están listas, mantener el comportamiento
+                // anterior (flecha visible).
+                return true;
+            }
         }
     }
 

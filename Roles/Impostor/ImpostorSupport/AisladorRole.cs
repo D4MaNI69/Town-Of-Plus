@@ -33,9 +33,10 @@ public sealed class AisladorRole(IntPtr cppPtr)
     public string RoleDescription => "Aísla a otros con burbujas";
     public string RoleLongDescription =>
         "Marca jugadores con Soplar y enciérralos a todos\n" +
-        "con Burbuja: quedan 3 segundos sin moverse ni usar\n" +
-        "habilidades. También puedes protegerte con Escudo:\n" +
-        "una burbuja te sigue y eres inmune a asesinatos.";
+        "con Burbuja: quedan atrapados el tiempo configurado\n" +
+        "sin moverse ni usar habilidades. También puedes\n" +
+        "protegerte con Escudo: una burbuja te sigue y eres\n" +
+        "inmune a asesinatos.";
 
     public string GetAdvancedDescription() =>
         RoleLongDescription + MiscUtils.AppendOptionsText(GetType());
@@ -50,7 +51,7 @@ public sealed class AisladorRole(IntPtr cppPtr)
             "Marca a un jugador vivo con tu color (solo tú lo ves).",
             TownofplusAssets.AisladorSoplarButton),
         new("Burbuja",
-            "Encierra a TODOS los marcados 3 segundos: sin moverse ni usar botones.",
+            "Encierra a TODOS los marcados el tiempo configurado: sin moverse ni usar botones.",
             TownofplusAssets.AisladorBurbujaButton),
         new("Escudo",
             "Una burbuja te sigue y eres inmune a kills mientras dure.",

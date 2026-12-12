@@ -18,9 +18,11 @@ namespace TownOfPlus.Modules;
 
 /// <summary>
 ///     ECO — estado compartido del rol afterlife «Eco».
-///     <para>· ASIGNACIÓN (host, tras la reunión): sólo los jugadores que
-///     murieron EN esa reunión por EXPULSIÓN o por ser ADIVINADOS/EJECUTADOS
-///     son elegibles. Una muerte en ronda (kill, bomba, etc.) NUNCA convierte.</para>
+///     <para>· ASIGNACIÓN (host): puede recibir Eco cualquier jugador crew
+///     muerto, en CUALQUIER tipo de muerte (kill de ronda, adivinado/ejecutado
+///     o expulsión), siempre que su rol afterlife se lo permita y exista un
+///     ancla viva. Se tira en último lugar dentro del pool crew (prioridad
+///     baja) y respeta sus sliders (# DE ROL y PROBABILIDAD %).</para>
 ///     <para>· ANCLA: a cada Eco se le asigna 1 jugador VIVO aleatorio
 ///     (crew/impostor/neutral). El Eco reaparece en su posición, queda atado a
 ///     él (TP de vuelta si se aleja del rango) y vuelve a su lado tras cada
@@ -46,6 +48,13 @@ public static class EcoManager
     /// <summary>Ecos conocidos (todos): para el respawn post-reunión.</summary>
     private static readonly HashSet<byte> EcosConocidos = new();
 
+    /// <summary>
+    ///     Ecos que YA existen como rol pero todavía no tienen ancla (porque en
+    ///     el instante de la conversión no había ningún vivo disponible). El
+    ///     host les busca ancla en cuanto haya uno.
+    /// </summary>
+    private static readonly HashSet<byte> PendientesDeAncla = new();
+
     /// <summary>Temporizador de la limpieza periódica de anclas muertas.</summary>
     private static float _tiempoLimpieza;
 
@@ -55,6 +64,19 @@ public static class EcoManager
     ///     visible para sí mismo (bug: su propio personaje desaparecía).
     /// </summary>
     private static bool _localRevertidoAFantasma;
+
+    /// <summary>
+    ///     True mientras ESTE cliente (Eco) tiene el chat forzado a oculto.
+    ///     Se usa para restaurarlo cuando deja de ser Eco (ancla muerta o
+    ///     cambio de rol) sin dejar la UI desactivada para siempre.
+    /// </summary>
+    private static bool _chatOcultoPorEco;
+
+    /// <summary>Historial del chat ya borrado al convertirse en Eco (una vez).</summary>
+    private static bool _chatLimpiadoPorEco;
+
+    private static System.Reflection.FieldInfo? _campoPoolBurbujas;
+    private static System.Reflection.FieldInfo? _campoNotificacionChat;
 
     // CONSULTAS
     public static byte? AnclaDe(byte ecoId) =>
@@ -136,12 +158,16 @@ public static class EcoManager
 
     public static void ReiniciarPartida()
     {
+        RestaurarChatSiOculto();
         foreach (var par in AnclasPorEco.ToArray())
             QuitarModificadorAncla(par.Value);
         AnclasPorEco.Clear();
         VivosAlEmpezarReunion.Clear();
         MuertosEnReunion.Clear();
         EcosConocidos.Clear();
+        PendientesDeAncla.Clear();
+        _chatOcultoPorEco = false;
+        _chatLimpiadoPorEco = false;
     }
 
     public static void AlComenzarReunion()
@@ -482,7 +508,12 @@ public static class EcoManager
         return lista;
     }
 
-    private static bool PuedeSerEco(PlayerControl jugador, bool incluirExiliado)
+    /// <summary>
+    ///     Elegibilidad del Eco INDEPENDIENTE del tipo de muerte: lo usa la
+    ///     asignación inmediata (cualquier muerte) además del fallback del
+    ///     WrapUp. Sigue siendo SOLO crew y SOLO para jugadores muertos.
+    /// </summary>
+    public static bool PuedeConvertirEnEco(PlayerControl? jugador)
     {
         if (jugador?.Data == null || !jugador.Data.IsDead || jugador.Data.Disconnected)
             return false;
@@ -502,6 +533,17 @@ public static class EcoManager
         if (!AfterlifeManager.EsTripulanteCuandoVivo(jugador))
             return false;
         if (!AfterlifeManager.PuedeRecibirAfterlife(jugador))
+            return false;
+        return true;
+    }
+
+    private static bool PuedeSerEco(PlayerControl jugador, bool incluirExiliado)
+    {
+        // El fallback del WrapUp no debe volver a tocar muertes ya resueltas
+        // por la vía inmediata (ni al exiliado pendiente de su próximo round).
+        if (AfterlifeManager.YaProcesado(jugador))
+            return false;
+        if (!PuedeConvertirEnEco(jugador))
             return false;
         return incluirExiliado || MuertosEnReunion.Contains(jugador.PlayerId);
     }
@@ -545,28 +587,101 @@ public static class EcoManager
         catch { return null; }
     }
 
-    public static void ConvertirConAncla(PlayerControl eco, PlayerControl ancla)
+    /// <summary>
+    ///     Convierte al jugador en Eco SIN exigir ancla. El rol se crea
+    ///     primero; el ancla se asigna después (puede quedar pendiente hasta
+    ///     que haya un vivo disponible).
+    /// </summary>
+    public static bool ConvertirSinAncla(PlayerControl eco)
     {
-        if (eco?.Data == null || ancla?.Data == null)
-            return;
+        if (eco?.Data == null)
+            return false;
 
         // REGLA NO NEGOCIABLE: NUNCA asignar afterlife a un jugador VIVO.
         if (!eco.Data.IsDead)
         {
             TownOfPlusPlugin.Instance?.Log.LogWarning(
                 $"[Eco] INTENTO BLOQUEADO: convertir a VIVO {eco.Data.PlayerName} en Eco afterlife.");
-            return;
+            return false;
         }
 
         try
         {
             eco.RpcChangeRole(RoleId.Get<EcoRole>());
-            Networking.EcoRpc.AsignarAnclaGlobal(eco, ancla);
+            PendientesDeAncla.Add(eco.PlayerId);
+            return true;
         }
         catch (System.Exception ex)
         {
             TownOfPlusPlugin.Instance?.Log.LogWarning(
                 $"[Eco] No se pudo convertir a {eco.Data?.PlayerName}: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///     Asigna un ancla viva aleatoria a un Eco que ya existe. Devuelve
+    ///     false si no hay ningún vivo (el Eco sigue existiendo sin ancla y se
+    ///     reintenta después).
+    /// </summary>
+    public static bool IntentarAsignarAncla(PlayerControl eco)
+    {
+        if (eco?.Data == null || !eco.Data.IsDead)
+            return false;
+        if (eco.Data.Role is not EcoRole)
+            return false;
+
+        var ancla = ElegirAnclaAleatoria();
+        if (ancla == null)
+        {
+            TownOfPlusPlugin.Instance?.Log.LogInfo(
+                "[Eco] Rol asignado sin ancla: no hay ningún jugador vivo todavía.");
+            return false;
+        }
+
+        try
+        {
+            Networking.EcoRpc.AsignarAnclaGlobal(eco, ancla);
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            TownOfPlusPlugin.Instance?.Log.LogWarning(
+                $"[Eco] No se pudo asignar ancla a {eco.Data?.PlayerName}: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///     Flujo completo correcto: PRIMERO se crea el rol Eco y DESPUÉS se le
+    ///     busca un ancla viva. Si no hay vivos, el rol queda asignado y el
+    ///     host reintentará el ancla más adelante.
+    /// </summary>
+    public static bool ConvertirEco(PlayerControl eco)
+    {
+        if (!ConvertirSinAncla(eco))
+            return false;
+
+        IntentarAsignarAncla(eco);
+        return true;
+    }
+
+    public static void ConvertirConAncla(PlayerControl eco, PlayerControl ancla)
+    {
+        if (eco?.Data == null || ancla?.Data == null)
+            return;
+
+        if (!ConvertirSinAncla(eco))
+            return;
+
+        try
+        {
+            Networking.EcoRpc.AsignarAnclaGlobal(eco, ancla);
+        }
+        catch (System.Exception ex)
+        {
+            TownOfPlusPlugin.Instance?.Log.LogWarning(
+                $"[Eco] No se pudo asignar ancla a {eco.Data?.PlayerName}: {ex.Message}");
         }
     }
 
@@ -574,6 +689,7 @@ public static class EcoManager
     {
         AnclasPorEco[ecoId] = anclaId;
         EcosConocidos.Add(ecoId);
+        PendientesDeAncla.Remove(ecoId);
         try
         {
             var local = PlayerControl.LocalPlayer;
@@ -632,17 +748,201 @@ public static class EcoManager
             QuitarModificadorAncla(viejaAncla);
         AnclasPorEco.Remove(ecoId);
         EcosConocidos.Remove(ecoId);
+        PendientesDeAncla.Remove(ecoId);
+    }
+
+    // CHAT DEL ECO (cliente local)
+    /// <summary>
+    ///     El Eco NO tiene acceso al chat en SU cliente:
+    ///     · Se oculta por completo el objeto del chat (burbujas, historial,
+    ///       chat de fantasmas y avisos emergentes de mensaje).
+    ///     · Se cierra cualquier ChatNotification activa.
+    ///     · Al dejar de ser Eco (ancla muerta / cambio de rol) se restaura el
+    ///       chat normal y se borra todo lo que se hubiera acumulado.
+    ///     Se ejecuta cada frame desde <see cref="Actualizar"/> porque el juego
+    ///     y TOU:Mira vuelven a mostrar el chat al empezar reunión o al recibir
+    ///     mensajes.
+    /// </summary>
+    public static void MantenerChatBloqueadoLocal()
+    {
+        var chat = HudManager.Instance?.Chat;
+        if (chat == null)
+            return;
+
+        if (EsEcoLocal)
+        {
+            _chatOcultoPorEco = true;
+
+            // Una sola vez: borrar el historial que ya estuviera dibujado
+            // (incluido lo leído antes de morir y los mensajes de fantasmas).
+            if (!_chatLimpiadoPorEco)
+            {
+                _chatLimpiadoPorEco = true;
+                try { ReclamarBurbujasChat(chat); } catch { }
+            }
+
+            // Aviso emergente (nombre + texto del último mensaje).
+            CerrarNotificacionChat(chat);
+
+            // Ocultar todo el chat: sin ventana, sin burbujas, sin historial.
+            if (chat.gameObject.activeSelf)
+            {
+                try { chat.SetVisible(false); } catch { }
+                chat.gameObject.SetActive(false);
+            }
+
+            return;
+        }
+
+        RestaurarChatSiOculto();
+    }
+
+    private static void RestaurarChatSiOculto()
+    {
+        if (!_chatOcultoPorEco)
+            return;
+
+        _chatOcultoPorEco = false;
+        _chatLimpiadoPorEco = false;
+        try
+        {
+            var chat = HudManager.Instance?.Chat;
+            if (chat == null)
+                return;
+
+            if (!chat.gameObject.activeSelf)
+                chat.gameObject.SetActive(true);
+
+            // Dejar el chat cerrado y SIN el historial acumulado mientras era Eco.
+            chat.ForceClosed();
+            ReclamarBurbujasChat(chat);
+        }
+        catch { }
+    }
+
+    private static void CerrarNotificacionChat(ChatController chat)
+    {
+        try
+        {
+            _campoNotificacionChat ??= typeof(ChatController).GetField(
+                "chatNotification",
+                System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic);
+
+            if (_campoNotificacionChat?.GetValue(chat) is ChatNotification notificacion &&
+                notificacion != null && notificacion.gameObject.activeSelf)
+            {
+                notificacion.Close();
+            }
+        }
+        catch { }
+    }
+
+    private static void ReclamarBurbujasChat(ChatController chat)
+    {
+        try
+        {
+            _campoPoolBurbujas ??= typeof(ChatController).GetField(
+                "chatBubblePool",
+                System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic);
+
+            if (_campoPoolBurbujas?.GetValue(chat) is ObjectPoolBehavior pool)
+                pool.ReclaimAll();
+        }
+        catch { }
+
+        // TOU:Mira clona burbujas fuera del pool vanilla (PublicChatItems /
+        // MergedChatItems): se destruyen para que al recuperar el chat no
+        // reaparezca nada de lo dicho mientras era Eco.
+        LimpiarBurbujasDe(TownOfUs.Patches.Options.TeamChatPatches.PublicChatItems);
+        LimpiarBurbujasDe(TownOfUs.Patches.Options.TeamChatPatches.MergedChatItems);
+    }
+
+    private static void LimpiarBurbujasDe(Transform? contenedor)
+    {
+        if (contenedor == null)
+            return;
+
+        try
+        {
+            for (var i = contenedor.childCount - 1; i >= 0; i--)
+            {
+                var hijo = contenedor.GetChild(i);
+                if (hijo == null)
+                    continue;
+
+                // Solo burbujas de chat: nunca el pool ni contenedores.
+                var burbuja = hijo.GetComponent<ChatBubble>();
+                if (burbuja == null)
+                    continue;
+
+                if (burbuja.NameText != null) burbuja.NameText.text = string.Empty;
+                if (burbuja.TextArea != null) burbuja.TextArea.text = string.Empty;
+                if (burbuja.ColorBlindName != null) burbuja.ColorBlindName.text = string.Empty;
+                if (burbuja.PlatformIcon != null && burbuja.PlatformIcon.gameObject != null)
+                    burbuja.PlatformIcon.gameObject.SetActive(false);
+
+                if (hijo.gameObject.activeSelf)
+                    hijo.gameObject.SetActive(false);
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>
+    ///     HOST: los Ecos que se crearon sin ancla reciben una en cuanto hay
+    ///     algún vivo disponible. El rol ya existe desde el primer momento;
+    ///     esto solo completa el par Eco→Ancla.
+    /// </summary>
+    public static void ReanclarEcosHuerfanos()
+    {
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost)
+            return;
+        if (PendientesDeAncla.Count == 0)
+            return;
+
+        try
+        {
+            foreach (var ecoId in PendientesDeAncla.ToArray())
+            {
+                var eco = ResolverPorId(ecoId);
+                if (eco?.Data == null || eco.Data.Disconnected ||
+                    eco.Data.Role is not EcoRole)
+                {
+                    PendientesDeAncla.Remove(ecoId);
+                    continue;
+                }
+
+                if (AnclasPorEco.ContainsKey(ecoId))
+                {
+                    PendientesDeAncla.Remove(ecoId);
+                    continue;
+                }
+
+                if (ElegirAnclaAleatoria() == null)
+                    continue; // No hay vivos todavía: se reintenta luego.
+
+                IntentarAsignarAncla(eco);
+            }
+        }
+        catch { }
     }
 
     // ATADO AL ANCLA
     public static void Actualizar()
     {
-        if (AnclasPorEco.Count == 0)
-            return;
+        // Chat del Eco: SIEMPRE oculto y sin contenido en su cliente. Se revisa
+        // cada frame porque el juego/TOU:Mira vuelven a mostrar el chat al
+        // empezar reunión o al llegar mensajes nuevos.
+        try { MantenerChatBloqueadoLocal(); } catch { }
 
-        // Limpieza periódica (2 veces por segundo): si el ancla murió o se
-        // desconectó, el Eco vuelve a ser un FANTASMA COMÚN. Solo el host lo
-        // decide (y difunde el cambio por RPC).
+        // Limpieza/reanclaje periódico (2 veces por segundo): si el ancla murió
+        // o se desconectó, el Eco vuelve a ser un FANTASMA COMÚN; si un Eco se
+        // creó sin ancla, se le busca una viva en cuanto exista. Solo el host
+        // decide (y difunde los cambios por RPC).
         _tiempoLimpieza += Time.deltaTime;
         if (_tiempoLimpieza >= 0.5f)
         {
@@ -650,12 +950,16 @@ public static class EcoManager
             try
             {
                 if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
+                {
                     DevolverHuerfanosAFantasma();
+                    ReanclarEcosHuerfanos();
+                }
             }
             catch { }
-            if (AnclasPorEco.Count == 0)
-                return;
         }
+
+        if (AnclasPorEco.Count == 0)
+            return;
 
         float rango;
         try { rango = MiraAPI.GameOptions.OptionGroupSingleton<EcoOptions>.Instance.RangoAtado.Value; }

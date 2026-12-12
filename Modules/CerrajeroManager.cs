@@ -81,24 +81,44 @@ public static class CerrajeroManager
     }
 
     /// <summary>
-    ///     Localiza una puerta por su Id en el sistema REAL de puertas del mapa.
+    ///     Obtiene el ÍNDICE de la puerta en ShipStatus.AllDoors. Es la clave
+    ///     de red del Cerrajero: en Skeld el <c>Id</c> de las puertas
+    ///     automáticas no es fiable (varias comparten el mismo valor y el
+    ///     sistema vanilla ni siquiera lo usa), mientras que el orden de
+    ///     AllDoors sí es idéntico en todos los clientes del mismo mapa.
     /// </summary>
-    public static OpenableDoor? PuertaPorId(byte doorId)
+    public static bool TryIndicePuerta(OpenableDoor? puerta, out byte indice)
+    {
+        indice = 0;
+
+        var ship = ShipStatus.Instance;
+        if (puerta == null || ship == null || ship.AllDoors == null)
+        {
+            return false;
+        }
+
+        var idx = System.Array.IndexOf(ship.AllDoors, puerta);
+        if (idx < 0 || idx > byte.MaxValue)
+        {
+            return false;
+        }
+
+        indice = (byte)idx;
+        return true;
+    }
+
+    /// <summary>
+    ///     Localiza una puerta por su índice en ShipStatus.AllDoors (la misma
+    ///     clave de red que envía el Cerrajero).
+    /// </summary>
+    public static OpenableDoor? PuertaPorIndice(byte indice)
     {
         var ship = ShipStatus.Instance;
-        if (ship == null || ship.AllDoors == null)
+        if (ship == null || ship.AllDoors == null || indice >= ship.AllDoors.Length)
         {
             return null;
         }
 
-        foreach (var door in ship.AllDoors)
-        {
-            if (door != null && door.Id == doorId)
-            {
-                return door;
-            }
-        }
-
-        return null;
+        return ship.AllDoors[indice];
     }
 }

@@ -65,7 +65,7 @@
 
   <string name="TownOfUsMira.Role.AisladorRole">Isolador</string>
   <string name="TownOfUsMira.Role.AisladorRole.IntroBlurb">Isole outros com bolhas</string>
-  <string name="TownOfUsMira.Role.AisladorRole.MedDescription">Marque jogadores vivos com Soprar e prenda-os com Bolha: 3 segundos sem se mover nem usar botões. Proteja-se com Escudo, imune a assassinatos.</string>
+  <string name="TownOfUsMira.Role.AisladorRole.MedDescription">Marque jogadores vivos com Soprar e prenda-os com Bolha pelo tempo configurado: sem se mover nem usar botões. Proteja-se com Escudo, imune a assassinatos.</string>
   <string name="TownOfUsMira.Role.AisladorRole.TabDescription">Marque e prenda com bolhas</string>
 
   <!-- ── Razões de morte (overlay de reunião / report body de TOU Mira) ──

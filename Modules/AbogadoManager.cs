@@ -60,9 +60,6 @@ public static class AbogadoManager
     private static bool _terminarAnimando;
     private static IEnumerator? _terminarCoroutine;
 
-    /// <summary>El auto-Terminar de la 1ª reunión ya se intentó (evita spam).</summary>
-    private static bool _autoTerminarIntentado;
-
     // ── FASE: solo en VOTACIÓN tiene sentido Terminar ────────────────────────
 
     /// <summary>
@@ -206,7 +203,6 @@ public static class AbogadoManager
         _chantajeado = SinMarca;
         TerminarActivo = false;
         _tiempoWatchdog = 0f;
-        _autoTerminarIntentado = false;
         LimpiarAnimacionTerminar();
     }
 
@@ -774,31 +770,14 @@ public static class AbogadoManager
     ///     TERMINAR (host, cada frame): UI+datos de VIVOS en SKIP con 0 votos
     ///     restantes (los fantasmas NO votan) e invocación de CheckForEndVoting
     ///     para cerrar la reunión YA sin agotar el temporizador.
+    ///     Solo se ejecuta si el Abogado pulsó Terminar (gasto de carga manual);
+    ///     no existe auto-Terminar en la primera reunión.
     /// </summary>
     public static void SostenerTerminar()
     {
-        // ── AUTO-TERMINAR en la 1ª reunión al entrar en votación ──
-        // Solo la primera reunión (ReunionesContadas == 1) y nunca usado antes
-        // (UltimaReunionUso == 0). Se activa sin que el Abogado pulse el botón.
-        // SOLO el HOST lo dispara y lo DIFUNDE: así todos los clientes ejecutan
-        // AplicarTerminar (animación a pantalla completa incluida) y el skip
-        // queda sincronizado. Antes solo se marcaba en local y la animación
-        // nunca se veía en la 1ª reunión.
-        if (ReunionesContadas == 1 && UltimaReunionUso <= 0 && !TerminarActivo &&
-            !_autoTerminarIntentado && MeetingHud.Instance != null && EnVotacion &&
-            EsAbogadoPresente())
-        {
-            if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
-            {
-                _autoTerminarIntentado = true;
-                var abogado = AbogadoVivo();
-                if (abogado != null)
-                {
-                    AbogadoRpc.EnviarTerminar(abogado);
-                }
-            }
-        }
-
+        // Terminar SOLO se activa cuando el Abogado pulsa su botón (gasto de
+        // carga manual). La primera reunión es una reunión normal: no hay
+        // auto-cierre.
         if (!TerminarActivo || MeetingHud.Instance == null || !EnVotacion)
         {
             return;

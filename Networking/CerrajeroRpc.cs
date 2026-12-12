@@ -15,44 +15,48 @@ namespace TownOfPlus.Networking;
 ///     RPCs del Cerrajero: abrir/cerrar UNA SOLA PUERTA (la más cercana en
 ///     rango). Nada de salas enteras ni de "todas las puertas de una sala".
 ///
+///     La clave de red es el ÍNDICE de la puerta en ShipStatus.AllDoors, no
+///     su Id: en Skeld el Id de las puertas automáticas no es fiable (varias
+///     comparten el mismo valor y el sistema vanilla ni siquiera lo usa),
+///     mientras que el orden de AllDoors es idéntico en todos los clientes.
+///
 ///     Se usa SIEMPRE el sistema REAL de puertas del mapa y SOLO el host es
 ///     la fuente de verdad:
 ///     - CERRAR: el host aplica door.SetDoorway(false) y lo replica por RPC
 ///       a TODOS los clientes (animación + colisión reales en cada cliente).
 ///       El host programa la reapertura automática tras el "Tiempo de Puerta
 ///       Cerrada" configurado.
-///     - ABRIR: RpcUpdateSystem(SystemTypes.Doors, doorId) — el canal
-///       OFICIAL del juego que usan las consolas de reparación. DoorsSystem
-///       lo procesa en TODOS los clientes (también sobre puertas cerradas
-///       por sabotaje) con estado y colisión reales.
+///     - ABRIR: el host aplica door.SetDoorway(true) y lo replica por RPC a
+///       TODOS los clientes. No se usa RpcUpdateSystem(Doors): en Skeld es
+///       un no-op y en los mapas de puertas manuales es redundante con el
+///       broadcast (además exigiría el flag OpenDoor + Id).
 ///     El remitente NUNCA aplica nada local: pide el cambio al host y recibe
 ///     el estado sincronizado como cualquier otro cliente.
 /// </summary>
 public static class CerrajeroRpc
 {
     /// <summary>
-    ///     Puertas con reapertura automática programada (timer de "Tiempo de
-    ///     Puerta Cerrada"). Si el Cerrajero ABRE la puerta antes, se elimina
-    ///     de aquí y el timer se cancela.
+    ///     Puertas (por índice) con reapertura automática programada (timer
+    ///     de "Tiempo de Puerta Cerrada"). Si el Cerrajero ABRE la puerta
+    ///     antes, se elimina de aquí y el timer se cancela.
     /// </summary>
     private static readonly HashSet<byte> ReaperturasProgramadas = new();
 
     /// <summary>
-    ///     Abre UNA puerta concreta. El host aplica el cambio por el canal
-    ///     oficial (el RPC no vuelve a él); el resto de clientes piden el
-    ///     cambio al host.
+    ///     Abre UNA puerta concreta. El host aplica el cambio; el resto de
+    ///     clientes piden el cambio al host.
     /// </summary>
-    public static void EnviarAbrirPuerta(byte doorId)
+    public static void EnviarAbrirPuerta(byte doorIndex)
     {
         try
         {
             if (AmongUsClient.Instance.AmHost)
             {
-                AbrirPuertaHost(doorId);
+                AbrirPuertaHost(doorIndex);
                 return;
             }
 
-            RpcAbrirPuerta(PlayerControl.LocalPlayer, doorId);
+            RpcAbrirPuerta(PlayerControl.LocalPlayer, doorIndex);
         }
         catch (Exception ex)
         {
@@ -64,17 +68,17 @@ public static class CerrajeroRpc
     /// <summary>
     ///     Cierra UNA puerta concreta. Mismo patrón host-authoritative.
     /// </summary>
-    public static void EnviarCerrarPuerta(byte doorId)
+    public static void EnviarCerrarPuerta(byte doorIndex)
     {
         try
         {
             if (AmongUsClient.Instance.AmHost)
             {
-                CerrarPuertaHost(doorId);
+                CerrarPuertaHost(doorIndex);
                 return;
             }
 
-            RpcCerrarPuerta(PlayerControl.LocalPlayer, doorId);
+            RpcCerrarPuerta(PlayerControl.LocalPlayer, doorIndex);
         }
         catch (Exception ex)
         {
@@ -89,7 +93,7 @@ public static class CerrajeroRpc
     ///     el sistema REAL de puertas y el estado se replica a todos.
     /// </summary>
     [MethodRpc((uint)TownOfPlusRpcCalls.CerrajeroAbrirPuerta, LocalHandling = RpcLocalHandling.None)]
-    public static void RpcAbrirPuerta(PlayerControl sender, byte doorId)
+    public static void RpcAbrirPuerta(PlayerControl sender, byte doorIndex)
     {
         if (AmongUsClient.Instance.AmHost)
         {
@@ -99,13 +103,13 @@ public static class CerrajeroRpc
                 return;
             }
 
-            AbrirPuertaHost(doorId);
+            AbrirPuertaHost(doorIndex);
             return;
         }
 
         // Cliente: aplica el estado de puerta replicado por el host
         // (apertura real: animación + colisión).
-        AplicarAbrirPuerta(doorId);
+        AplicarAbrirPuerta(doorIndex);
     }
 
     /// <summary>
@@ -114,7 +118,7 @@ public static class CerrajeroRpc
     ///     RPC (los demás clientes aplican el estado de puerta que llega).
     /// </summary>
     [MethodRpc((uint)TownOfPlusRpcCalls.CerrajeroCerrarPuerta, LocalHandling = RpcLocalHandling.None)]
-    public static void RpcCerrarPuerta(PlayerControl sender, byte doorId)
+    public static void RpcCerrarPuerta(PlayerControl sender, byte doorIndex)
     {
         if (AmongUsClient.Instance.AmHost)
         {
@@ -124,12 +128,12 @@ public static class CerrajeroRpc
                 return;
             }
 
-            CerrarPuertaHost(doorId);
+            CerrarPuertaHost(doorIndex);
             return;
         }
 
         // Cliente: aplica el estado de puerta replicado por el host.
-        AplicarCerrarPuerta(doorId);
+        AplicarCerrarPuerta(doorIndex);
     }
 
     /// <summary>
@@ -138,12 +142,8 @@ public static class CerrajeroRpc
     ///       (el Abrir del Cerrajero ignora el cierre programado).
     ///     - Aplica SetDoorway(true) en el host y lo replica a TODOS los
     ///       clientes por broadcast (animación + colisión reales).
-    ///     - Además envía RpcUpdateSystem(SystemTypes.Doors, doorId) (el canal
-    ///       OFICIAL del juego, como las consolas de reparación) para dejar
-    ///       coherente el estado interno de DoorsSystem (también rompe cierres
-    ///       por sabotaje).
     /// </summary>
-    public static void AbrirPuertaHost(byte doorId)
+    public static void AbrirPuertaHost(byte doorIndex)
     {
         try
         {
@@ -152,18 +152,25 @@ public static class CerrajeroRpc
                 return;
             }
 
+            var door = CerrajeroManager.PuertaPorIndice(doorIndex);
+            if (door == null)
+            {
+                TownOfPlusPlugin.Instance?.Log.LogWarning(
+                    $"[Cerrajero] Abrir: índice de puerta {doorIndex} fuera de rango " +
+                    $"(AllDoors: {ShipStatus.Instance.AllDoors?.Length ?? 0}).");
+                return;
+            }
+
             // El Abrir manual ignora/cancela el timer de cierre programado.
-            ReaperturasProgramadas.Remove(doorId);
+            ReaperturasProgramadas.Remove(doorIndex);
 
             // Apertura FORZADA: aplicar en el host y replicar a los clientes.
-            AplicarAbrirPuerta(doorId);
-            RpcAbrirPuertaBroadcast(doorId);
-
-            // Canal oficial para mantener coherente el DoorsSystem vanilla.
-            ShipStatus.Instance.RpcUpdateSystem(SystemTypes.Doors, doorId);
+            AplicarAbrirPuerta(doorIndex);
+            RpcAbrirPuertaBroadcast(doorIndex);
 
             TownOfPlusPlugin.Instance?.Log.LogInfo(
-                $"[Cerrajero] Host abrió (forzado) la puerta {doorId} (SetDoorway(true) + RpcUpdateSystem(Doors)).");
+                $"[Cerrajero] Host abrió puerta idx {doorIndex} " +
+                $"(Id {door.Id}, Room {door.Room}).");
         }
         catch (Exception ex)
         {
@@ -178,7 +185,7 @@ public static class CerrajeroRpc
     ///     (animación + colisión reales en cada cliente). Programa la
     ///     reapertura automática tras el "Tiempo de Puerta Cerrada".
     /// </summary>
-    public static void CerrarPuertaHost(byte doorId)
+    public static void CerrarPuertaHost(byte doorIndex)
     {
         try
         {
@@ -187,23 +194,33 @@ public static class CerrajeroRpc
                 return;
             }
 
+            var door = CerrajeroManager.PuertaPorIndice(doorIndex);
+            if (door == null)
+            {
+                TownOfPlusPlugin.Instance?.Log.LogWarning(
+                    $"[Cerrajero] Cerrar: índice de puerta {doorIndex} fuera de rango " +
+                    $"(AllDoors: {ShipStatus.Instance.AllDoors?.Length ?? 0}).");
+                return;
+            }
+
             // Aplicar en el host y replicar a todos los clientes.
-            AplicarCerrarPuerta(doorId);
-            RpcCerrarPuertaBroadcast(doorId);
+            AplicarCerrarPuerta(doorIndex);
+            RpcCerrarPuertaBroadcast(doorIndex);
 
             // Reapertura automática tras el tiempo configurado (solo host).
             // La puerta NUNCA queda cerrada para siempre: si la reunión
             // interrumpe el timer, la corrutina sigue esperando y reabre al
             // volver al juego.
             var tiempo = OptionGroupSingleton<CerrajeroOptions>.Instance.PuertaCerradaTiempo.Value;
-            ReaperturasProgramadas.Add(doorId);
+            ReaperturasProgramadas.Add(doorIndex);
             if (tiempo > 0f)
             {
-                Coroutines.Start(CoReabrirPuerta(doorId, tiempo));
+                Coroutines.Start(CoReabrirPuerta(doorIndex, tiempo));
             }
 
             TownOfPlusPlugin.Instance?.Log.LogInfo(
-                $"[Cerrajero] Host cerró la puerta {doorId} (reabre en {tiempo:0.#}s).");
+                $"[Cerrajero] Host cerró puerta idx {doorIndex} " +
+                $"(Id {door.Id}, Room {door.Room}; reabre en {tiempo:0.#}s).");
         }
         catch (Exception ex)
         {
@@ -217,11 +234,11 @@ public static class CerrajeroRpc
     ///     a todos los demás clientes (el host ya aplicó su estado local en
     ///     CerrarPuertaHost y el LocalHandling.None evita doble aplicación).
     /// </summary>
-    private static void RpcCerrarPuertaBroadcast(byte doorId)
+    private static void RpcCerrarPuertaBroadcast(byte doorIndex)
     {
         try
         {
-            RpcCerrarPuerta(PlayerControl.LocalPlayer, doorId);
+            RpcCerrarPuerta(PlayerControl.LocalPlayer, doorIndex);
         }
         catch (Exception ex)
         {
@@ -235,11 +252,11 @@ public static class CerrajeroRpc
     ///     ya aplicó su estado local en AbrirPuertaHost y LocalHandling.None
     ///     evita doble aplicación).
     /// </summary>
-    private static void RpcAbrirPuertaBroadcast(byte doorId)
+    private static void RpcAbrirPuertaBroadcast(byte doorIndex)
     {
         try
         {
-            RpcAbrirPuerta(PlayerControl.LocalPlayer, doorId);
+            RpcAbrirPuerta(PlayerControl.LocalPlayer, doorIndex);
         }
         catch (Exception ex)
         {
@@ -253,9 +270,9 @@ public static class CerrajeroRpc
     ///     animación + colisión (SetDoorway(false)), usando el sistema REAL
     ///     de puertas del mapa.
     /// </summary>
-    private static void AplicarCerrarPuerta(byte doorId)
+    private static void AplicarCerrarPuerta(byte doorIndex)
     {
-        var door = CerrajeroManager.PuertaPorId(doorId);
+        var door = CerrajeroManager.PuertaPorIndice(doorIndex);
         if (door == null || !door.IsOpen)
         {
             return;
@@ -269,9 +286,9 @@ public static class CerrajeroRpc
     ///     animación + colisión (SetDoorway(true)), usando el sistema REAL
     ///     de puertas del mapa.
     /// </summary>
-    private static void AplicarAbrirPuerta(byte doorId)
+    private static void AplicarAbrirPuerta(byte doorIndex)
     {
-        var door = CerrajeroManager.PuertaPorId(doorId);
+        var door = CerrajeroManager.PuertaPorIndice(doorIndex);
         if (door == null || door.IsOpen)
         {
             return;
@@ -282,12 +299,12 @@ public static class CerrajeroRpc
 
     /// <summary>
     ///     Reapertura automática tras el "Tiempo de Puerta Cerrada".
-    ///     RoBUSTA: espera el tiempo completo aunque haya una reunión en
+    ///     ROBUSTA: espera el tiempo completo aunque haya una reunión en
     ///     curso (antes abortaba con MeetingHud abierto y la puerta quedaba
     ///     cerrada para siempre). Si el Cerrajero abrió la puerta antes (o
     ///     el timer se canceló), no hace nada.
     /// </summary>
-    private static IEnumerator CoReabrirPuerta(byte doorId, float espera)
+    private static IEnumerator CoReabrirPuerta(byte doorIndex, float espera)
     {
         var inicio = UnityEngine.Time.time;
         var fin = inicio + espera;
@@ -296,7 +313,7 @@ public static class CerrajeroRpc
         // tolera cualquier reunión que ocurra durante la espera.
         while (UnityEngine.Time.time < fin)
         {
-            if (!ReaperturasProgramadas.Contains(doorId))
+            if (!ReaperturasProgramadas.Contains(doorIndex))
             {
                 // El Cerrajero abrió la puerta antes de tiempo: cancelado.
                 yield break;
@@ -305,23 +322,23 @@ public static class CerrajeroRpc
             yield return new UnityEngine.WaitForSeconds(0.25f);
         }
 
-        ReaperturasProgramadas.Remove(doorId);
+        ReaperturasProgramadas.Remove(doorIndex);
 
         if (ShipStatus.Instance == null)
         {
             yield break;
         }
 
-        var door = CerrajeroManager.PuertaPorId(doorId);
+        var door = CerrajeroManager.PuertaPorIndice(doorIndex);
         if (door == null || door.IsOpen)
         {
             // Ya está abierta.
             yield break;
         }
 
-        // Reabre con el canal oficial (se aplica en TODOS los clientes),
-        // incluso si la reunión sigue en curso: al volver al juego la
-        // puerta ya estará en su estado correcto.
-        AbrirPuertaHost(doorId);
+        // Reabre con el canal host-authoritative (se aplica en TODOS los
+        // clientes), incluso si la reunión sigue en curso: al volver al juego
+        // la puerta ya estará en su estado correcto.
+        AbrirPuertaHost(doorIndex);
     }
 }

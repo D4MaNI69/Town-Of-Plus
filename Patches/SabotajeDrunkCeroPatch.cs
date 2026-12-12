@@ -26,7 +26,7 @@ public static class SabotajeDrunkCeroPatch
     {
         try
         {
-            return OptionGroupSingleton<VisibilidadAfterlifeOptions>.Instance
+            return OptionGroupSingleton<MejoresOptions>.Instance
                 ?.MejorSabotajeO2.Value == true;
         }
         catch

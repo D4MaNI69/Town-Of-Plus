@@ -230,6 +230,10 @@ public static class AmalgamaRpc
                 // Sin notificación no pasa nada.
             }
         }
+
+        // 8) El revive cambia vivo/muerto + rol + cuerpo: forzar la foto de
+        //    estado para que cualquier cliente atrasado se corrija al instante.
+        EstadoPartidaSync.ForzarSync();
     }
 
     /// <summary>

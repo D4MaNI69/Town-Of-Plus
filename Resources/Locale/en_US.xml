@@ -75,7 +75,7 @@
 
   <string name="TownOfUsMira.Role.AisladorRole">Isolator</string>
   <string name="TownOfUsMira.Role.AisladorRole.IntroBlurb">Trap others inside bubbles</string>
-  <string name="TownOfUsMira.Role.AisladorRole.MedDescription">Mark living players with Blow and trap them with Bubble: 3 seconds unable to move or use buttons. Shield yourself to become immune to kills.</string>
+  <string name="TownOfUsMira.Role.AisladorRole.MedDescription">Mark living players with Blow and trap them with Bubble for the configured time: unable to move or use buttons. Shield yourself to become immune to kills.</string>
   <string name="TownOfUsMira.Role.AisladorRole.TabDescription">Mark and trap players in bubbles</string>
 
   <!-- ── Death reasons (meeting overlay / report body of TOU Mira) ──

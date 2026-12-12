@@ -29,19 +29,25 @@ public static class AfterlifeWrapUpPatch
 }
 
 /// <summary>
-///     Segundo disparador al estilo EXACTO de TOU Mira
-///     (GhostRoleEvents.EjectionEventHandler): la expulsión arranca la
-///     conversión con 1 segundo de margen. Los guards del manager (activos
-///     vs. # DE ROL) evitan conversiones duplicadas con el WrapUp.
+///     Expulsión por votación: NO se convierte durante la reunión ni la
+///     animación. Se registra al expulsado como PENDIENTE y el afterlife se
+///     asigna 1 segundo después de arrancar el round siguiente
+///     (RoundStartEvent → AfterlifeManager.ProcesarExiliosPendientes).
+///     Esto evita interferir con victorias por expulsión (Jester/Kamikaze) y
+///     con el HUD de la reunión.
 /// </summary>
 public static class AfterlifeEjectionEvents
 {
     [MiraAPI.Events.RegisterEvent]
-    public static void AlEyeccion(EjectionEvent _)
+    public static void AlEyeccion(EjectionEvent ev)
     {
         try
         {
-            AfterlifeManager.AlWrapUp();
+            var exiliado = ev.ExileController?.initData?.networkedPlayer?.Object;
+            if (exiliado != null)
+            {
+                AfterlifeManager.RegistrarExilioPendiente(exiliado);
+            }
         }
         catch
         {

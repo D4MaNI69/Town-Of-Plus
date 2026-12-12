@@ -181,21 +181,135 @@ public static class EcoFantasmaComunMantenerPatch
 }
 
 /// <summary>
-///     Chat en reunión del Eco:
-///     · SOLO su ancla lee sus mensajes: al recibir un chat del Eco, si el
-///       local NO es su ancla (ni el propio Eco), se oculta la burbuja.
-///     · El Eco NO ve ni lee el chat de fantasmas: todo mensaje de un muerto
-///       que NO sea su ancla se oculta para el Eco.
+///     El Eco NO puede abrir ni usar el chat:
+///     · No puede abrir/cerrar el chat (Toggle) ni mostrarlo.
+///     · No puede escribir ni enviar nada (texto libre o chat rápido).
+///     · No puede abrir el chat rápido ni cerrar avisos por su cuenta.
+///     El bloqueo de lectura (burbujas, historial y avisos emergentes) está en
+///     <see cref="EcoChatFiltroPatch"/> y <see cref="EcoNotificacionChatPatch"/>,
+///     más el ocultado total del objeto de chat en
+///     <see cref="EcoManager.MantenerChatBloqueadoLocal"/>.
+/// </summary>
+[HarmonyPatch]
+public static class EcoChatBloqueoPatch
+{
+    private static bool Bloqueado => EcoManager.EsEcoLocal;
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), nameof(ChatController.Toggle))]
+    public static bool PrefixToggle()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), nameof(ChatController.SetVisible))]
+    public static bool PrefixSetVisible(bool visible)
+    {
+        // Dejar SIEMPRE cerrar/ocultar; bloquear SOLO la apertura.
+        return !Bloqueado || !visible;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "OnFreeChatSubmit")]
+    public static bool PrefixOnFreeChatSubmit()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "SendFreeChat")]
+    public static bool PrefixSendFreeChat()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "SendChat")]
+    public static bool PrefixSendChat()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "OpenQuickChat")]
+    public static bool PrefixOpenQuickChat()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "OnQuickChatButtonClicked")]
+    public static bool PrefixOnQuickChatButtonClicked()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "OnQuickChatSubmit")]
+    public static bool PrefixOnQuickChatSubmit()
+    {
+        return !Bloqueado;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(ChatController), "SendQuickChat")]
+    public static bool PrefixSendQuickChat()
+    {
+        return !Bloqueado;
+    }
+
+    /// <summary>Notas de chat (p. ej. «X votó»): tampoco se muestran al Eco.</summary>
+    [HarmonyPrefix]
+    [HarmonyPriority(Priority.First)]
+    [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChatNote))]
+    public static bool PrefixAddChatNote()
+    {
+        return !Bloqueado;
+    }
+
+    /// <summary>Avisos del propio chat (límite de mensajes, etc.).</summary>
+    [HarmonyPrefix]
+    [HarmonyPriority(Priority.First)]
+    [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChatWarning))]
+    public static bool PrefixAddChatWarning()
+    {
+        return !Bloqueado;
+    }
+}
+
+/// <summary>
+///     Chat del Eco:
+///     · El Eco NO recibe NINGÚN mensaje en su chat: el AddChat se corta con
+///       prioridad máxima (antes de los patches de chat de TOU:Mira), así no
+///       se crea burbuja, ni sonido, ni aviso emergente. Además el chat se
+///       oculta por completo desde <see cref="EcoManager.MantenerChatBloqueadoLocal"/>.
+///     · Mensajes del Eco: SOLO su ancla (ni el propio Eco) los lee.
 /// </summary>
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
 public static class EcoChatFiltroPatch
 {
+    [HarmonyPrefix]
+    [HarmonyPriority(Priority.First)]
+    public static bool Prefix()
+    {
+        // El Eco no procesa ningún mensaje (vanilla, de fantasmas o de TOU:Mira).
+        return !EcoManager.EsEcoLocal;
+    }
+
     public static void Postfix(ChatController __instance, PlayerControl sourcePlayer)
     {
         try
         {
             var local = PlayerControl.LocalPlayer;
-            if (local == null || sourcePlayer?.Data == null)
+            if (local == null || local.Data?.Role == null)
+                return;
+
+            // El Eco ya no recibe burbujas (el Prefix corta AddChat).
+            if (local.Data.Role is EcoRole)
+                return;
+
+            if (sourcePlayer?.Data == null)
                 return;
             if (MeetingHud.Instance == null)
                 return;
@@ -206,39 +320,75 @@ public static class EcoChatFiltroPatch
                     (ancla.HasValue && local.PlayerId == ancla.Value);
                 if (!localPuedeLeer)
                     QuitarUltimaBurbuja(__instance);
-                return;
-            }
-            if (local.Data.Role is EcoRole)
-            {
-                if (sourcePlayer.Data == null || !sourcePlayer.Data.IsDead)
-                    return;
-                var miAncla = EcoManager.AnclaDe(local.PlayerId);
-                bool esMiAncla = miAncla.HasValue && sourcePlayer.PlayerId == miAncla.Value;
-                if (!esMiAncla)
-                    QuitarUltimaBurbuja(__instance);
             }
         }
         catch { }
+    }
+
+    private static ChatBubble? UltimaBurbuja(ChatController chat)
+    {
+        try
+        {
+            // ChatController guarda las burbujas en chatBubblePool; las activas
+            // están en el campo público activeChildren del ObjectPoolBehavior.
+            var campo = typeof(ChatController).GetField(
+                "chatBubblePool",
+                System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic);
+            if (campo?.GetValue(chat) is not ObjectPoolBehavior pool)
+                return null;
+            var lista = pool.activeChildren;
+            if (lista == null || lista.Count == 0)
+                return null;
+            return lista[lista.Count - 1] as ChatBubble;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static void QuitarUltimaBurbuja(ChatController chat)
     {
         try
         {
-            // ChatController guarda las burbujas en chatBubblePool (ListPool).
-            var campo = typeof(ChatController).GetField(
-                "chatBubblePool",
-                System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.Public |
-                System.Reflection.BindingFlags.NonPublic);
-            var pool = campo?.GetValue(chat);
-            var lista = pool?.GetType().GetProperty("ActiveChildren")
-                ?.GetValue(pool) as System.Collections.IList;
-            if (lista == null || lista.Count == 0)
-                return;
-            var ultima = lista[lista.Count - 1] as ChatBubble;
+            var ultima = UltimaBurbuja(chat);
             if (ultima != null && ultima.gameObject != null)
                 ultima.gameObject.SetActive(false);
+        }
+        catch { }
+    }
+}
+
+/// <summary>
+///     Los avisos emergentes de chat (ChatNotification: nombre + texto del
+///     último mensaje) NUNCA se muestran al Eco, ni los de mensajes normales
+///     ni los de fantasmas o del sistema. Como respaldo, cualquier aviso que
+///     llegue a activarse se cierra en el siguiente frame.
+/// </summary>
+[HarmonyPatch(typeof(ChatNotification))]
+public static class EcoNotificacionChatPatch
+{
+    [HarmonyPrefix]
+    [HarmonyPriority(Priority.First)]
+    [HarmonyPatch(nameof(ChatNotification.SetUp))]
+    public static bool PrefixSetUp()
+    {
+        return !EcoManager.EsEcoLocal;
+    }
+
+    [HarmonyPostfix]
+    [HarmonyPatch("Update")]
+    public static void PostfixUpdate(ChatNotification __instance)
+    {
+        if (!EcoManager.EsEcoLocal)
+            return;
+
+        try
+        {
+            if (__instance != null && __instance.gameObject.activeSelf)
+                __instance.Close();
         }
         catch { }
     }

@@ -12,8 +12,10 @@ public sealed class KamikazeOptions : AbstractOptionGroup<KamikazeRole>
     public override Color GroupColor => KamikazeRole.KamikazeColor;
 
     /// <summary>
-    ///     Reunión en la que debe ser expulsado el Kamikaze para que los
-    ///     impostores ganen automáticamente (1 = primera reunión, 3 = tercera).
+    ///     Reunión DESDE la que el Kamikaze puede ganar: si la tripulación lo
+    ///     expulsa en esa reunión (N) o en cualquier reunión POSTERIOR, los
+    ///     impostores ganan automáticamente (1 = desde la primera reunión,
+    ///     3 = desde la tercera). Expulsado ANTES de N no gana.
     /// </summary>
     public ModdedNumberOption ReunionDetonacion { get; } = new(
         "Reunión de Detonación", 3, 1, 3, 1f, MiraNumberSuffixes.None);

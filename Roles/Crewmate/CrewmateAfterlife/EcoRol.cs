@@ -64,12 +64,9 @@ public sealed class EcoRole(IntPtr cppPtr)
         get
         {
             var texto =
-                "Muere en reunión (expulsado o adivinado) para volverte Eco:\n" +
-                "se te asigna un jugador vivo y solo él te ve, te lee\n" +
-                "y puede hablarte. NO ves el rol de nadie (salvo el de\n" +
-                "tu ancla: su nombre lo ves con su color). Si te alejas,\n" +
-                "vuelves a su lado; si tu ancla muere o se desconecta\n" +
-                "pasas a ser un fantasma común de nuevo.";
+                "Estas atado a tu Ancla, si intentas\n" +
+                "Alejarte de el, regresaras, pueden verse\n" +
+                "y hablarse, pero el puede ser adivinado como Ancla";
 
             // TARGET del rol: si YA está asignado, la descripción/los avisos
             // dicen a QUIÉN está atado ("Estás atado a {jugador}").
@@ -97,10 +94,11 @@ public sealed class EcoRole(IntPtr cppPtr)
     /// <summary>
     ///     NUNCA se asigna como rol vivo al empezar la partida (estilo
     ///     Haunter/Spectre de TOU Mira): AfterlifeGhostRolePatch lo excluye del
-    ///     pool inicial y solo el host lo otorga por RPC al final de una reunión en
-    ///     la que el jugador murió (ExileController.WrapUp → AfterlifeManager).
-    ///     Tampoco aparece en los menús de cambio de rol (Profesor/Ambassador/etc.)
-    ///     por ser IGhostRole.
+    ///     pool inicial y solo el host lo otorga por RPC cuando el jugador
+    ///     muere (AfterlifeManager: asignación inmediata en cualquier tipo de
+    ///     muerte; expulsión 1 s después del round siguiente). El rol se crea
+    ///     primero y el ancla viva se asigna después. Tampoco aparece en los
+    ///     menús de cambio de rol (Profesor/Ambassador/etc.) por ser IGhostRole.
     /// </summary>
     public bool IsDraftable => false;
 

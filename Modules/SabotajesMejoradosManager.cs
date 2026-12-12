@@ -186,7 +186,7 @@ public static class SabotajesMejoradosManager
 
     private static void ActualizarLuces(PlayerControl local)
     {
-        var opt = OptionGroupSingleton<VisibilidadAfterlifeOptions>.Instance?.MejorSabotajeLuces.Value ?? false;
+        var opt = OptionGroupSingleton<MejoresOptions>.Instance?.MejorSabotajeLuces.Value ?? false;
         var lucesActivas = opt && HaySabotajeLuces();
 
         if (lucesActivas != _lucesActivasPrevias)
@@ -292,7 +292,7 @@ public static class SabotajesMejoradosManager
     // Reactor & O2
     private static void ActualizarReactor(PlayerControl local)
     {
-        var opt = OptionGroupSingleton<VisibilidadAfterlifeOptions>.Instance?.MejorSabotajeReactor.Value ?? false;
+        var opt = OptionGroupSingleton<MejoresOptions>.Instance?.MejorSabotajeReactor.Value ?? false;
         var reactorActivo = opt && HaySabotajeReactor();
 
         if (reactorActivo != _reactorActivoPrevio)
@@ -531,7 +531,7 @@ public static class SabotajesMejoradosManager
 
     private static void ActualizarO2()
     {
-        var opt = OptionGroupSingleton<VisibilidadAfterlifeOptions>.Instance?.MejorSabotajeO2.Value ?? false;
+        var opt = OptionGroupSingleton<MejoresOptions>.Instance?.MejorSabotajeO2.Value ?? false;
         var o2Activo = opt && HaySabotajeO2();
 
         if (o2Activo)

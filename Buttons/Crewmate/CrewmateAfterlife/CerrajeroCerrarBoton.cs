@@ -51,11 +51,13 @@ public sealed class CerrajeroCerrarBoton : TownOfUsButton
         }
 
         // Cierra SOLO la puerta ABIERTA más cercana y lo sincroniza en todos
-        // los clientes (host aplica SetDoorway(false) replicado por RPC).
+        // los clientes (host aplica SetDoorway(false) replicado por RPC). Se
+        // envía el ÍNDICE en ShipStatus.AllDoors: el Id de las puertas
+        // automáticas de Skeld no es fiable.
         var puerta = CerrajeroManager.ObtenerPuertaCercana(true);
-        if (puerta != null)
+        if (puerta != null && CerrajeroManager.TryIndicePuerta(puerta, out var indice))
         {
-            Networking.CerrajeroRpc.EnviarCerrarPuerta((byte)puerta.Id);
+            Networking.CerrajeroRpc.EnviarCerrarPuerta(indice);
         }
     }
 }

@@ -224,4 +224,17 @@ public enum TownOfPlusRpcCalls : uint
     /// <summary>El host difunde el aviso de kill del Cuervo a los impostores.</summary>
     CuervoAvisoKill = 470,
 
+    /// <summary>
+    ///     Foto host-autoritativa del estado vivo/muerto + rol + cuerpo de cada
+    ///     jugador para corregir desincronizaciones tras kill/expulsión/
+    ///     conversión afterlife/revive.
+    /// </summary>
+    EstadoPartidaSync = 471,
+
+    /// <summary>
+    ///     «MEJORES → Mejores Reuniones»: el host difunde que la primera
+    ///     reunión de la partida ya ocurrió (para clientes que entran tarde).
+    /// </summary>
+    ReunionInicialEstado = 472,
+
 }

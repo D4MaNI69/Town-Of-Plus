@@ -3,6 +3,7 @@ using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
 using TownOfPlus.Modules;
 using TownOfPlus.Roles.Impostor.ImpostorConcealing;
+using TownOfUs.Modules;
 
 namespace TownOfPlus.Networking;
 
@@ -181,7 +182,15 @@ public static class KamikazeRpc
             return;
         }
 
-        if (sender == null || sender.Data == null ||
+        if (sender == null || sender.Data == null)
+        {
+            return;
+        }
+
+        // Rol ORIGINAL (cuando estaba vivo): al expulsarse el rol actual ya
+        // puede ser otra cosa (afterlife/conversión), pero la detonación debe
+        // aceptarse igualmente.
+        if (sender.GetRoleWhenAlive() is not KamikazeRole &&
             sender.Data.Role is not KamikazeRole)
         {
             return;

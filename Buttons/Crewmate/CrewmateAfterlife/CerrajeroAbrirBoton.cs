@@ -50,12 +50,13 @@ public sealed class CerrajeroAbrirBoton : TownOfUsButton
             return;
         }
 
-        // Abre SOLO la puerta CERRADA más cercana por el canal OFICIAL del
-        // juego (RpcUpdateSystem(Doors)): sync vanilla en todos los clientes.
+        // Abre SOLO la puerta CERRADA más cercana. Se envía su ÍNDICE en
+        // ShipStatus.AllDoors (clave estable en todos los clientes): el Id de
+        // las puertas automáticas de Skeld no es fiable.
         var puerta = CerrajeroManager.ObtenerPuertaCercana(false);
-        if (puerta != null)
+        if (puerta != null && CerrajeroManager.TryIndicePuerta(puerta, out var indice))
         {
-            Networking.CerrajeroRpc.EnviarAbrirPuerta((byte)puerta.Id);
+            Networking.CerrajeroRpc.EnviarAbrirPuerta(indice);
         }
     }
 }

@@ -16,9 +16,10 @@ namespace TownOfPlus.Roles.Impostor.ImpostorConcealing;
 ///     El Kamikaze es un impostor ocultador (ImpostorConcealing) que NO puede
 ///     matar: su botón de kill vanilla está deshabilitado por completo.
 ///     Su poder es el engaño (un botón único que cicla 4 habilidades) y su
-///     condición de victoria especial: si la tripulación lo expulsa en la
-///     reunión de detonación (reunión N configurable), los impostores ganan
-///     automáticamente. Si muere de cualquier otra forma, la victoria no se activa.
+///     condición de victoria especial: si la tripulación lo expulsa desde la
+///     reunión de detonación (reunión N configurable) en adelante, los
+///     impostores ganan automáticamente. Si muere de cualquier otra forma, la
+///     victoria no se activa.
 /// </summary>
 public sealed class KamikazeRole(IntPtr cppPtr)
     : ImpostorRole(cppPtr), ITownOfUsRole, IWikiDiscoverable

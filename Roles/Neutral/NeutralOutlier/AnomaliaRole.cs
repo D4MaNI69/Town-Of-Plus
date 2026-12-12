@@ -15,13 +15,15 @@ using UnityEngine;
 namespace TownOfPlus.Roles.Neutral.NeutralOutlier;
 
 /// <summary>
-///     La Anomalía es un rol Neutral Outlier (#8064B8) sin habilidades ni
-///     tareas. Mientras sea Anomalía es INMUNE a cualquier muerte o habilidad
-///     dirigida: el intento se detecta, pero el efecto NO se aplica. Al primer
-///     intento válido se convierte en un rol ALEATORIO de la facción del
-///     atacante (impostor → impostor; tripulante → tripulante; neutral →
-///     neutral), tomado del pool habilitado en la sala y nunca Anomalía.
-///     La conversión solo puede ocurrir UNA vez por partida.
+///     La Anomalía es un rol Neutral Outlier (#8064B8) sin habilidades, pero
+///     con las MISMAS tareas que la sala configure (cantidad de comunes,
+///     largas y cortas del host, igual que un tripulante). Mientras sea
+///     Anomalía es INMUNE a cualquier muerte o habilidad dirigida: el intento
+///     se detecta, pero el efecto NO se aplica. Al primer intento válido se
+///     convierte en un rol ALEATORIO de la facción del atacante (impostor →
+///     impostor; tripulante → tripulante; neutral → neutral), tomado del pool
+///     habilitado en la sala y nunca Anomalía. La conversión solo puede
+///     ocurrir UNA vez por partida.
 /// </summary>
 public sealed class AnomaliaRole(IntPtr cppPtr)
     : NeutralRole(cppPtr), ITownOfUsRole, IWikiDiscoverable
@@ -68,19 +70,15 @@ public sealed class AnomaliaRole(IntPtr cppPtr)
         ShowInFreeplay = true,
     };
 
-    /// <summary>La Anomalía no tiene tareas.</summary>
+    /// <summary>
+    ///     La Anomalía tiene las MISMAS tareas que la sala configure: el
+    ///     ajuste base asigna las tareas según los sliders del host (# de
+    ///     comunes, largas y cortas), igual que un tripulante. Antes se
+    ///     borraban con ClearTasks y quedaba sin tareas.
+    /// </summary>
     public override void AdjustTasks(PlayerControl player)
     {
         RoleBehaviourStubs.AdjustTasks(this, player);
-
-        try
-        {
-            player.ClearTasks();
-        }
-        catch
-        {
-            // Sin tareas no pasa nada.
-        }
     }
 
     public override void Initialize(PlayerControl player)

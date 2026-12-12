@@ -29,7 +29,7 @@
   <string name="TownOfUsMira.Role.FrancotiradorRole">Francotirador</string>
   <string name="TownOfUsMira.Role.FrancotiradorRole.IntroBlurb">Recarga y dispara</string>
   <string name="TownOfUsMira.Role.FrancotiradorRole.MedDescription">Espera la recarga, quédate quieto para apuntar y activa el zoom para ver objetivos a través de las paredes. Elige tu víctima y dispara.</string>
-  <string name="TownOfUsMira.Role.FrancotiradorRole.TabDescripition">Dispara a objetivos lejanos a través del mapa</string>
+  <string name="TownOfUsMira.Role.FrancotiradorRole.TabDescription">Dispara a objetivos lejanos a través del mapa</string>
 
   <string name="TownOfUsMira.Role.DictadorRole">Dictador</string>
   <string name="TownOfUsMira.Role.DictadorRole.IntroBlurb">Hazles creer que eres uno de ellos</string>
@@ -57,7 +57,6 @@
     <string name="TownOfUsMira.Role.EcoRole">Eco</string>
     <string name="TownOfUsMira.Role.EcoRole.IntroBlurb">Solo tu ancla te ve, te lee y te oye.</string>
     <string name="TownOfUsMira.Role.EcoRole.Asignado">¡Ahora eres el Eco del más allá! Estás atado a {0}.</string>
-    <string name="TownOfUsMira.Role.EcoRole.ComoConseguir">Muere en reunión (expulsado o adivinado) para volverte Eco.</string>
     <string name="TownOfUsMira.Role.EcoRole.AnclaMurioAsesinada">Tu ancla {0} fue asesinada en ronda: vuelves a ser un fantasma común.</string>
     <string name="TownOfUsMira.Role.EcoRole.AnclaMurioExpulsada">Tu ancla {0} fue expulsada en reunión: vuelves a ser un fantasma común.</string>
     <string name="TownOfUsMira.Role.EcoRole.AnclaMurioAdivinada">Tu ancla {0} fue adivinada/ejecutada en reunión: vuelves a ser un fantasma común.</string>
@@ -77,7 +76,7 @@
 
     <string name="TownOfUsMira.Role.AisladorRole">Aislador</string>
     <string name="TownOfUsMira.Role.AisladorRole.IntroBlurb">Aísla a otros con burbujas</string>
-    <string name="TownOfUsMira.Role.AisladorRole.MedDescription">Marca jugadores vivos con Soplar y enciérralos con Burbuja: quedan 3 segundos sin moverse ni usar botones. Protégete con Escudo, inmune a asesinatos.</string>
+    <string name="TownOfUsMira.Role.AisladorRole.MedDescription">Marca jugadores vivos con Soplar y enciérralos con Burbuja: quedan atrapados el tiempo configurado sin moverse ni usar botones. Protégete con Escudo, inmune a asesinatos.</string>
     <string name="TownOfUsMira.Role.AisladorRole.TabDescription">Marca y encierra con burbujas</string>
 
     <string name="TownOfUsMira.Role.DeudorRole">Deudor</string>

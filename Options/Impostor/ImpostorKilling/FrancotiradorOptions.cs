@@ -23,4 +23,11 @@ public sealed class FrancotiradorOptions : AbstractOptionGroup<FrancotiradorRole
     public ModdedNumberOption DuracionZoom { get; } = new(
         "Duración del Zoom Out", 3f, 2f, 5f, 0.5f, MiraNumberSuffixes.Seconds);
 
+    /// <summary>
+    ///     Muestra la flecha roja hacia el tirador en todos los clientes
+    ///     cuando el Francotirador dispara (solo cosmético).
+    /// </summary>
+    public ModdedToggleOption MostrarFlecha { get; } = new(
+        "Mostrar Flecha", true, "Sí", "No");
+
 }

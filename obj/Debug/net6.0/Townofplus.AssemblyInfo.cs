@@ -12,11 +12,11 @@ using System.Reflection;
 
 [assembly: System.Reflection.AssemblyCompanyAttribute("TownOfPlus")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
-[assembly: System.Reflection.AssemblyFileVersionAttribute("2.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.0.0+ba174a063973cf7b2c0fab2e4e8ae84bcc1236e2")]
+[assembly: System.Reflection.AssemblyFileVersionAttribute("2.7.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.7.1+79451c5a26fa6244539bc6d922bc1e7093094dc2")]
 [assembly: System.Reflection.AssemblyProductAttribute("TownOfPlus")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TownOfPlus")]
-[assembly: System.Reflection.AssemblyVersionAttribute("2.0.0.0")]
+[assembly: System.Reflection.AssemblyVersionAttribute("2.7.1.0")]
 
 // Generado por la clase WriteCodeFragment de MSBuild.
 

@@ -95,8 +95,8 @@ public sealed class SoplarBoton : TownOfUsTargetButton<PlayerControl>
 
 /// <summary>
 ///     Burbuja: sin cooldown por diseño (no existe option); siempre disponible
-///     si hay al menos un marcado. Encierra a todos los marcados 3 segundos
-///     y al acabar limpia las marcas.
+///     si hay al menos un marcado. Encierra a todos los marcados durante el
+///     tiempo configurado («Tiempo de burbuja») y al acabar limpia las marcas.
 /// </summary>
 public sealed class BurbujaBoton : TownOfUsRoleButton<AisladorRole>
 {
@@ -110,7 +110,7 @@ public sealed class BurbujaBoton : TownOfUsRoleButton<AisladorRole>
     public override float Cooldown => 0.01f;
     public override bool ZeroIsInfinite { get; set; } = false;
 
-    /// <summary>Duración del efecto = duración de la burbuja (3 s).</summary>
+    /// <summary>Duración del efecto = option «Tiempo de burbuja».</summary>
     public override float EffectDuration => AisladorManager.DuracionBurbuja;
 
     public override bool Enabled(RoleBehaviour? role) =>
@@ -134,11 +134,12 @@ public sealed class BurbujaBoton : TownOfUsRoleButton<AisladorRole>
             return;
         }
 
-        // El propio modo efecto pone Timer = EffectDuration (3 s, con animación).
+        // El propio modo efecto pone Timer = EffectDuration
+        // («Tiempo de burbuja», con animación).
         AisladorRpc.EnviarBurbuja(local);
     }
 
-    /// <summary>Al acabar la burbuja (3 s), vuelve a estar disponible.</summary>
+    /// <summary>Al acabar la burbuja, vuelve a estar disponible.</summary>
     public override void OnEffectEnd()
     {
         Timer = Cooldown;

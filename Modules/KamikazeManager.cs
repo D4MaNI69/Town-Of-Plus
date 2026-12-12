@@ -12,6 +12,7 @@ using TownOfPlus.Options.Impostor.ImpostorConcealing;
 using TownOfUs.Assets;
 using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Modifiers.Game;
+using TownOfUs.Modules;
 using TownOfPlus.Utilities;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -451,6 +452,25 @@ public static class KamikazeManager
     /// </summary>
     public static void Actualizar()
     {
+        // Red de seguridad HOST: la expulsión desde la reunión de detonación
+        // es la condición de victoria PRIORITARIA del Kamikaze. Si el evento
+        // de expulsión no llegó a programarla (desincronización, reconexión,
+        // RPC perdido...), el host la dispara en cuanto vea la marca.
+        try
+        {
+            if (DetonacionActivada && !_victoriaProgramada &&
+                AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost &&
+                GameManager.Instance != null && GameManager.Instance.GameHasStarted &&
+                AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Started)
+            {
+                ProgramarVictoria();
+            }
+        }
+        catch
+        {
+            // La red de seguridad nunca debe romper el HUD.
+        }
+
         var local = PlayerControl.LocalPlayer;
         if (local == null || local.Data == null || local.Data.IsDead ||
             local.Data.Disconnected || local.Data.Role is not KamikazeRole)
@@ -492,15 +512,20 @@ public static class KamikazeManager
         }
     }
 
+    /// <summary>
+    ///     Marca la detonación como activada SIN efectos visuales. Se usa en el
+    ///     evento de expulsión (antes del RPC) para que la condición de
+    ///     victoria quede registrada aunque el RPC no llegue.
+    /// </summary>
+    public static void MarcarDetonacion()
+    {
+        DetonacionActivada = true;
+    }
+
     /// <summary>Notifica a todos los clientes la detonación del Kamikaze (RPC).</summary>
     public static void AplicarDetonacion(PlayerControl kamikaze)
     {
-        if (DetonacionActivada)
-        {
-            return;
-        }
-
-        DetonacionActivada = true;
+        MarcarDetonacion();
 
         try
         {
@@ -548,8 +573,14 @@ public static class KamikazeManager
 
         yield return new WaitForSeconds(0.5f);
 
-        if (GameManager.Instance == null)
+        // Si el juego ya terminó (por la razón que sea), no hay nada que
+        // disparar: la victoria del Kamikaze ya no puede cambiar el final.
+        if (GameManager.Instance == null || AmongUsClient.Instance == null ||
+            AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Started)
         {
+            // Permitir que la red de seguridad del host reintente solo si la
+            // partida sigue viva (GameManager existe y no hay pantalla final).
+            _victoriaProgramada = GameManager.Instance != null;
             yield break;
         }
 
@@ -566,6 +597,8 @@ public static class KamikazeManager
         }
         catch (System.Exception ex)
         {
+            // Si falló, permitir reintento desde la red de seguridad.
+            _victoriaProgramada = false;
             TownOfPlusPlugin.Instance?.Log.LogWarning(
                 $"[Kamikaze] No se pudo disparar la victoria: {ex.Message}");
         }

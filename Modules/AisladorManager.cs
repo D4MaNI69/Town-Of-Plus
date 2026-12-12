@@ -1,5 +1,7 @@
+using MiraAPI.GameOptions;
 using MiraAPI.Utilities;
 using TownOfPlus.Assets;
+using TownOfPlus.Options.Impostor.ImpostorSupport;
 using TownOfPlus.Roles.Impostor.ImpostorSupport;
 using TownOfPlus.Utilities;
 using UnityEngine;
@@ -12,17 +14,34 @@ namespace TownOfPlus.Modules;
 ///     <para>· Soplar: marca jugadores vivos. El nombre se tiñe de #109FB9
 ///     SOLO en el cliente del Aislador. Un marcado no puede volver a
 ///     marcarse hasta que la Burbuja limpie las marcas.</para>
-///     <para>· Burbuja: encierra a todos los marcados 3 segundos (sin
-///     movimiento, sin botones), con el PNG de burbuja encima de cada uno.
-///     Al acabar, libres y sin marcas.</para>
+///     <para>· Burbuja: encierra a todos los marcados el tiempo configurado
+///     en la option «Tiempo de burbuja» (sin movimiento, sin botones), con
+///     el PNG de burbuja encima de cada uno. Al acabar, libres y sin marcas.</para>
 ///     <para>· Escudo: burbuja que sigue al Aislador en tiempo real; durante
 ///     la duración fija (4 s) es inmune a kills pero no puede usar Soplar
 ///     ni Burbuja.</para>
 /// </summary>
 public static class AisladorManager
 {
-    /// <summary>Duración de la burbuja grupal: fija por diseño (3 s).</summary>
-    public const float DuracionBurbuja = 3f;
+    /// <summary>
+    ///     Duración de la burbuja grupal: la option «Tiempo de burbuja»
+    ///     (default 7 s, rango 3–10 s). Si las options aún no están listas,
+    ///     se usa el valor por defecto.
+    /// </summary>
+    public static float DuracionBurbuja
+    {
+        get
+        {
+            try
+            {
+                return OptionGroupSingleton<AisladorOptions>.Instance.TiempoBurbuja.Value;
+            }
+            catch
+            {
+                return 7f;
+            }
+        }
+    }
 
     /// <summary>
     ///     Duración del escudo: fija por diseño (4 s, rango sugerido 3–5 s).
@@ -119,8 +138,9 @@ public static class AisladorManager
     // ── BURBUJA GRUPAL ──────────────────────────────────────────────────────
 
     /// <summary>
-    ///     Aplica la burbuja a todos los marcados durante 3 s. Al terminar se
-    ///     limpian las marcas y el tinte en todos los clientes.
+    ///     Aplica la burbuja a todos los marcados durante el tiempo
+    ///     configurado. Al terminar se limpian las marcas y el tinte en todos
+    ///     los clientes.
     /// </summary>
     public static void AplicarBurbuja(PlayerControl aislador)
     {

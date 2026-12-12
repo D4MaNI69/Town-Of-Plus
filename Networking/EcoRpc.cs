@@ -6,7 +6,7 @@ using TownOfPlus.Modules;
 namespace TownOfPlus.Networking;
 
 /// <summary>
-///     RPCs del Eco (afterlife crew, SOLO muerte en reunión):
+///     RPCs del Eco (afterlife crew, cualquier tipo de muerte):
 ///     · AsignarAnclaGlobal (host → todos): el host ya convirtió al Eco con
 ///       RpcChangeRole y difunde eco + ancla. Cada cliente guarda el par y, si
 ///       el local es el Eco, reaparece junto a su ancla.

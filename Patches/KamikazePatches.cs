@@ -9,6 +9,7 @@ using TownOfPlus.Modules;
 using TownOfPlus.Networking;
 using TownOfPlus.Options.Impostor.ImpostorConcealing;
 using TownOfPlus.Roles.Impostor.ImpostorConcealing;
+using TownOfUs.Modules;
 using UnityEngine;
 
 namespace TownOfPlus.Patches;
@@ -81,8 +82,11 @@ public static class KamikazeMeetingEvents
 
     /// <summary>
     ///     CORAZÓN DE LA VICTORIA ESPECIAL: si el Kamikaze es expulsado en la
-    ///     reunión de detonación (reunión N), los impostores ganan. Si muere
-    ///     de cualquier otra forma, no se activa nada.
+    ///     reunión de detonación (reunión N o posterior), los impostores ganan
+    ///     SIEMPRE. Es su ÚNICA condición de victoria y tiene PRIORIDAD sobre
+    ///     cualquier otra: se comprueba por el rol ORIGINAL cuando estaba vivo
+    ///     (GetRoleWhenAlive), así da igual si su rol actual ya cambió por una
+    ///     conversión/afterlife. Si muere de cualquier otra forma, no se activa.
     /// </summary>
     [RegisterEvent]
     public static void AlExpulsar(EjectionEvent @event)
@@ -90,8 +94,16 @@ public static class KamikazeMeetingEvents
         try
         {
             var exiliado = @event.ExileController?.initData?.networkedPlayer?.Object;
-            if (exiliado == null || exiliado.Data == null ||
-                exiliado.Data.Role is not KamikazeRole)
+            if (exiliado == null || exiliado.Data == null)
+            {
+                return;
+            }
+
+            // Rol ORIGINAL (cuando estaba vivo): el Data.Role actual puede
+            // haber sido sustituido por una conversión/afterlife antes de que
+            // llegue el evento de expulsión.
+            var rolVivo = exiliado.GetRoleWhenAlive();
+            if (rolVivo is not KamikazeRole && exiliado.Data.Role is not KamikazeRole)
             {
                 return;
             }
@@ -99,12 +111,19 @@ public static class KamikazeMeetingEvents
             var reunionObjetivo = (int)OptionGroupSingleton<KamikazeOptions>
                 .Instance.ReunionDetonacion.Value;
 
-            if (KamikazeManager.ContadorReuniones != reunionObjetivo)
+            // >= y no ==: si por cualquier motivo un cliente se perdió el
+            // conteo de alguna reunión, la condición configurada sigue
+            // cumplida en la reunión objetivo o en cualquier posterior.
+            if (KamikazeManager.ContadorReuniones < reunionObjetivo)
             {
                 return;
             }
 
-            // Sincroniza la detonación a todos los clientes (RPC).
+            // La expulsión en la reunión de detonación es la condición de
+            // victoria PRIORITARIA del Kamikaze: se marca la detonación
+            // (bloquea conversiones afterlife) y se sincroniza a todos los
+            // clientes.
+            KamikazeManager.MarcarDetonacion();
             KamikazeRpc.EnviarDetonacion(exiliado);
 
             // Solo el host dispara la victoria automática de impostores.

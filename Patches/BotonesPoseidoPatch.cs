@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using HarmonyLib;
 using MiraAPI.Hud;
 using TownOfPlus.Modules;
+using TownOfUs.Buttons;
+using TownOfUs.Roles.Crewmate;
+using TownOfUs.Roles.Neutral;
 
 namespace TownOfPlus.Patches;
 
@@ -53,12 +56,28 @@ public static class HuespedBotonesPoseidoPatch
                 var rol = local != null && local.Data != null ? local.Data.Role : null;
                 if (rol != null)
                 {
+                    // EXCEPCIÓN Haunter (Acechador) / Spectre (Espectro): su
+                    // botón de ventilar es su habilidad de fantasma y debe
+                    // seguir disponible aunque Comms esté saboteado. No lo
+                    // ocultamos: dejamos que su propio Enabled() decida (solo
+                    // se muestra con el rol ghost activo y dentro de un vent).
+                    // El POSEÍDO sí se lo quita (bloqueo total).
+                    var exentoVentGhost = !poseido && rol is HaunterRole or SpectreRole;
+
                     foreach (var boton in BotonesCustom())
                     {
-                        if (boton != null)
+                        if (boton == null)
                         {
-                            boton.SetActive(false, rol);
+                            continue;
                         }
+
+                        if (exentoVentGhost && boton is TownOfUsVentButton)
+                        {
+                            boton.SetActive(true, rol);
+                            continue;
+                        }
+
+                        boton.SetActive(false, rol);
                     }
                 }
             }
