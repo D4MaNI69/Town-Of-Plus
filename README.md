@@ -57,6 +57,7 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
 2. Una vez instalado Town Of Us Mira, coloca `TownOfPlus.dll` en la carpeta `[MODFOLDER]/BepInEx/plugins/`.
 3. Inicia Among Us. Todas las opciones de Town Of Plus aparecerán en la pestaña **Town Of Plus** en las opciones del vestíbulo.
 
+<<<<<<< HEAD
 
 ## Roles
 
@@ -127,6 +128,8 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
 | 19.0 | 1.0.8 | [v1.0.7-beta1](https://github.com/D4MaNI69/Town-Of-Plus-/releases/tag/top) |
 | 19.0 | 2.5.0 | [v1.0.7-beta1+](https://github.com/D4MaNI69/Town-Of-Plus/releases/tag/top2) |
 
+=======
+>>>>>>> dd7c20a3338598d8fb01db0426819f0dbcb88fd2
 ---
 
 ## Contribuciones y Créditos
@@ -138,9 +141,10 @@ nuevos roles para [Town Of Us – Mira](https://github.com/AU-Avengers/TOU-Mira)
 
 ## Ideas de nuestra comunidad DISCORD
 
-Idea de Monokuma por "Charles Calvin"
-Idea de Benefactor por "Charles Calvin"
+Idea de Monokuma por "Charles Calvin".
+Idea de Benefactor por "Charles Calvin".
 
 ## Inspiraciones
 
 Sin inspiraciones aún...
+
